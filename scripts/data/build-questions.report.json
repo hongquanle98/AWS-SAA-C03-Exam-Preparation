@@ -1,7 +1,7 @@
 {
   "totalSourceQuestions": 684,
-  "parsed": 637,
-  "needsReview": 41,
+  "parsed": 678,
+  "needsReview": 0,
   "badPdfParse": [
     96,
     125,
@@ -15,6 +15,11 @@
     145,
     308,
     366,
-    426
+    426,
+    543,
+    608,
+    667,
+    677,
+    679
   ]
 }
