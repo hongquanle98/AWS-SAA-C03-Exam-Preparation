@@ -2236,6 +2236,736 @@
     "needsReview": false
   },
   {
+    "id": 141,
+    "domain": "high-performing",
+    "question": "A company runs a web-based portal that provides users with global breaking news, local alerts, and weather updates. The portal delivers each user a personalized view by using mixture of static and dynamic content. Content is served over HTTPS through an API server running on an Amazon EC2 instance behind an Application Load Balancer (ALB). The company wants the portal to provide this content to its users across the world as quickly as possible. How should a solutions architect design the application to ensure the LEAST amount of latency for all users?",
+    "options": {
+      "A": "Deploy the application stack in a single AWS Region. Use Amazon CloudFront to serve all static and dynamic content by specifying the ALB as an origin.",
+      "B": "Deploy the application stack in two AWS Regions. Use an Amazon Route 53 latency routing policy to serve all content from the ALB in the closest Region.",
+      "C": "Deploy the application stack in a single AWS Region. Use Amazon CloudFront to serve the static content. Serve the dynamic content directly from the ALB.",
+      "D": "Deploy the application stack in two AWS Regions. Use an Amazon Route 53 geolocation routing policy to serve all content from the ALB in the closest Region."
+    },
+    "correctAnswer": [
+      "B"
+    ],
+    "explanation": "Deploying the stack in two Regions and using Route 53 latency-based routing sends each user to the closest full application stack, cutting round-trip time for the personalized dynamic content that cannot be cached at the edge. A single-Region deployment with CloudFront (A, C) speeds up static assets but every dynamic/personalized request still has to travel to the one distant Region, so it does not minimize latency for all users worldwide.",
+    "needsReview": false
+  },
+  {
+    "id": 142,
+    "domain": "high-performing",
+    "question": "A gaming company is designing a highly available architecture. The application runs on a modified Linux kernel and supports only UDP-based traffic. The company needs the front-end tier to provide the best possible user experience. That tier must have low latency, route traffic to the nearest edge location, and provide static IP addresses for entry into the application endpoints. What should a solutions architect do to meet these requirements?",
+    "options": {
+      "A": "Configure Amazon Route 53 to forward requests to an Application Load Balancer. Use AWS Lambda for the application in AWS Application Auto Scaling.",
+      "B": "Configure Amazon CloudFront to forward requests to a Network Load Balancer. Use AWS Lambda for the application in an AWS Application Auto Scaling group.",
+      "C": "Configure AWS Global Accelerator to forward requests to a Network Load Balancer. Use Amazon EC2 instances for the application in an EC2 Auto Scaling group.",
+      "D": "Configure Amazon API Gateway to forward requests to an Application Load Balancer. Use Amazon EC2 instances for the application in an EC2 Auto Scaling group."
+    },
+    "correctAnswer": [
+      "C"
+    ],
+    "explanation": "The application only supports UDP, and AWS Global Accelerator supports UDP traffic, provides static Anycast IP addresses, and routes users to the nearest AWS edge location before proxying to a Network Load Balancer. CloudFront and API Gateway (options A, B, D) only handle HTTP/HTTPS traffic and cannot forward UDP, so they cannot meet this game server's transport requirement.",
+    "needsReview": false
+  },
+  {
+    "id": 143,
+    "domain": "resilient",
+    "question": "A company wants to migrate its existing on-premises monolithic application to AWS. The company wants to keep as much of the front-end code and the backend code as possible. However, the company wants to break the application into smaller applications. A different team will manage each application. The company needs a highly scalable solution that minimizes operational overhead. Which solution will meet these requirements?",
+    "options": {
+      "A": "Host the application on AWS Lambda. Integrate the application with Amazon API Gateway.",
+      "B": "Host the application with AWS Amplify. Connect the application to an Amazon API Gateway API that is integrated with AWS Lambda.",
+      "C": "Host the application on Amazon EC2 instances. Set up an Application Load Balancer with EC2 instances in an Auto Scaling group as targets.",
+      "D": "Host the application on Amazon Elastic Container Service (Amazon ECS). Set up an Application Load Balancer with Amazon ECS as the target."
+    },
+    "correctAnswer": [
+      "D"
+    ],
+    "explanation": "Hosting on Amazon ECS lets the company containerize and keep most of its existing front-end and back-end code while splitting it into independently deployable services, each ownable by a different team, behind an ALB with minimal operational overhead. Rewriting everything as Lambda functions (A, B) would require significant re-architecture of the existing code rather than reusing it, and plain EC2 with an ASG (C) does not provide the natural service boundaries needed for independent team ownership.",
+    "needsReview": false
+  },
+  {
+    "id": 144,
+    "domain": "high-performing",
+    "question": "A company recently started using Amazon Aurora as the data store for its global ecommerce application. When large reports are run, developers report that the ecommerce application is performing poorly. After reviewing metrics in Amazon CloudWatch, a solutions architect finds that the ReadIOPS and CPUUtilizalion metrics are spiking when monthly reports run. What is the MOST cost-effective solution?",
+    "options": {
+      "A": "Migrate the monthly reporting to Amazon Redshift.",
+      "B": "Migrate the monthly reporting to an Aurora Replica.",
+      "C": "Migrate the Aurora database to a larger instance class.",
+      "D": "Increase the Provisioned IOPS on the Aurora instance."
+    },
+    "correctAnswer": [
+      "B"
+    ],
+    "explanation": "An Aurora Replica offloads read-heavy reporting queries from the primary instance at a fraction of the cost of standing up a separate Redshift warehouse, directly addressing the ReadIOPS/CPU spikes without a costly migration. Migrating to Redshift (A) or resizing the instance (C) or provisioning more IOPS (D) all cost more and are unnecessary when Aurora's built-in read replica feature already solves the read contention problem.",
+    "needsReview": false
+  },
+  {
+    "id": 145,
+    "domain": "cost-optimized",
+    "question": "A company hosts a website analytics application on a single Amazon EC2 On-Demand Instance. The analytics software is written in PHP and uses a MySQL database. The analytics software, the web server that provides PHP, and the database server are all hosted on the EC2 instance. The application is showing signs of performance degradation during busy times and is presenting 5xx errors. The company needs to make the application scale seamlessly. Which solution will meet these requirements MOST cost-effectively?",
+    "options": {
+      "A": "Migrate the database to an Amazon RDS for MySQL DB instance. Create an AMI of the web application. Use the AMI to launch a second EC2 On-Demand Instance. Use an Application Load Balancer to distribute the load to each EC2 instance.",
+      "B": "Migrate the database to an Amazon RDS for MySQL DB instance. Create an AMI of the web application. Use the AMI to launch a second EC2 On-Demand Instance. Use Amazon Route 53 weighted routing to distribute the load across the two EC2 instances.",
+      "C": "Migrate the database to an Amazon Aurora MySQL DB instance. Create an AWS Lambda function to stop the EC2 instance and change the instance type. Create an Amazon CloudWatch alarm to invoke the Lambda function when CPU utilization surpasses 75%.",
+      "D": "Migrate the database to an Amazon Aurora MySQL DB instance. Create an AMI of the web application. Apply the AMI to a launch template. Create an Auto Scaling group with the launch template Configure the launch template to use a Spot Fleet. Attach an Application Load Balancer to the Auto Scaling group."
+    },
+    "correctAnswer": [
+      "D"
+    ],
+    "explanation": "Of the four choices, only option D uses an Auto Scaling group (via a launch template) fronted by an ALB, which is the only architecture here that lets the application 'scale seamlessly' as load changes; options A and B just add one fixed second instance with no elasticity, and option C is a vertical-scaling workaround that causes downtime. The source solutions text describes a very similar but not identical answer (RDS instead of Aurora, no Spot Fleet clause), so this pick is flagged for review since the exact option wording differs slightly from that precedent despite matching its underlying architecture (AMI + launch template + ASG + ALB).",
+    "needsReview": true
+  },
+  {
+    "id": 146,
+    "domain": "cost-optimized",
+    "question": "A company runs a stateless web application in production on a group of Amazon EC2 On-Demand Instances behind an Application Load Balancer. The application experiences heavy usage during an 8-hour period each business day. Application usage is moderate and steady overnight. Application usage is low during weekends. The company wants to minimize its EC2 costs without affecting the availability of the application. Which solution will meet these requirements?",
+    "options": {
+      "A": "Use Spot Instances for the entire workload.",
+      "B": "Use Reserved Instances for the baseline level of usage. Use Spot instances for any additional capacity that the application needs.",
+      "C": "Use On-Demand Instances for the baseline level of usage. Use Spot Instances for any additional capacity that the application needs.",
+      "D": "Use Dedicated Instances for the baseline level of usage. Use On-Demand Instances for any additional capacity that the application needs."
+    },
+    "correctAnswer": [
+      "B"
+    ],
+    "explanation": "Reserved Instances cover the predictable steady/overnight baseline load at a discount, while Spot Instances cheaply absorb the extra capacity needed during the daily 8-hour peak, minimizing cost without sacrificing availability since the stateless app can tolerate Spot interruptions during bursts. Using Spot exclusively (A) risks availability if all instances are reclaimed at once, and Dedicated Instances (D) cost far more than Reserved Instances for no added benefit here.",
+    "needsReview": false
+  },
+  {
+    "id": 147,
+    "domain": "cost-optimized",
+    "question": "A company needs to retain application log files for a critical application for 10 years. The application team regularly accesses logs from the past month for troubleshooting, but logs older than 1 month are rarely accessed. The application generates more than 10 TB of logs per month. Which storage option meets these requirements MOST cost-effectively?",
+    "options": {
+      "A": "Store the logs in Amazon S3. Use AWS Backup to move logs more than 1 month old to S3 Glacier Deep Archive.",
+      "B": "Store the logs in Amazon S3. Use S3 Lifecycle policies to move logs more than 1 month old to S3 Glacier Deep Archive.",
+      "C": "Store the logs in Amazon CloudWatch Logs. Use AWS Backup to move logs more than 1 month old to S3 Glacier Deep Archive.",
+      "D": "Store the logs in Amazon CloudWatch Logs. Use Amazon S3 Lifecycle policies to move logs more than 1 month old to S3 Glacier Deep Archive."
+    },
+    "correctAnswer": [
+      "B"
+    ],
+    "explanation": "Storing logs directly in S3 and using a native S3 Lifecycle policy to transition objects older than 1 month to S3 Glacier Deep Archive is the cheapest, fully-managed way to meet the 10-year retention need while keeping the actively-used most-recent month readily available. Storing 10+ TB/month in CloudWatch Logs (C, D) is far more expensive at that volume, and using AWS Backup (A) to move individual log objects is not how S3 lifecycle transitions work and adds unnecessary overhead.",
+    "needsReview": false
+  },
+  {
+    "id": 148,
+    "domain": "resilient",
+    "question": "A company has a data ingestion workflow that includes the following components: An Amazon Simple Notification Service (Amazon SNS) topic that receives notifications about new data deliveries An AWS Lambda function that processes and stores the data The ingestion workflow occasionally fails because of network connectivity issues. When failure occurs, the corresponding data is not ingested unless the company manually reruns the job. What should a solutions architect do to ensure that all notifications are eventually processed?",
+    "options": {
+      "A": "Configure the Lambda function for deployment across multiple Availability Zones.",
+      "B": "Modify the Lambda function's configuration to increase the CPU and memory allocations for the function.",
+      "C": "Configure the SNS topic's retry strategy to increase both the number of retries and the wait time between retries.",
+      "D": "Configure an Amazon Simple Queue Service (Amazon SQS) queue as the on-failure destination. Modify the Lambda function to process messages in the queue."
+    },
+    "correctAnswer": [
+      "D"
+    ],
+    "explanation": "Configuring an SQS queue as the Lambda function's on-failure (dead-letter) destination captures notifications that fail due to transient network issues so they can be reprocessed automatically instead of being lost, meeting the 'eventually processed' requirement without manual reruns. Multi-AZ deployment (A) and more CPU/memory (B) do not address message loss on failure, and SNS's own retry policy (C) still drops the message once retries are exhausted without a durable place to reprocess it later.",
+    "needsReview": false
+  },
+  {
+    "id": 149,
+    "domain": "resilient",
+    "question": "A company has a service that produces event data. The company wants to use AWS to process the event data as it is received. The data is written in a specific order that must be maintained throughout processing. The company wants to implement a solution that minimizes operational overhead. How should a solutions architect accomplish this?",
+    "options": {
+      "A": "Create an Amazon Simple Queue Service (Amazon SQS) FIFO queue to hold messages. Set up an AWS Lambda function to process messages from the queue.",
+      "B": "Create an Amazon Simple Notification Service (Amazon SNS) topic to deliver notifications containing payloads to process. Configure an AWS Lambda function as a subscriber.",
+      "C": "Create an Amazon Simple Queue Service (Amazon SQS) standard queue to hold messages. Set up an AWS Lambda function to process messages from the queue independently.",
+      "D": "Create an Amazon Simple Notification Service (Amazon SNS) topic to deliver notifications containing payloads to process. Configure an Amazon Simple Queue Service (Amazon SQS) queue as a subscriber."
+    },
+    "correctAnswer": [
+      "A"
+    ],
+    "explanation": "An SQS FIFO queue preserves strict message ordering and exactly-once processing semantics, and pairing it with a Lambda consumer keeps operational overhead minimal since both are fully managed. A standard SQS queue (C) does not guarantee order, and SNS-based fan-out (B, D) is designed for pub/sub delivery to multiple subscribers, not for preserving a strict processing sequence.",
+    "needsReview": false
+  },
+  {
+    "id": 150,
+    "domain": "high-performing",
+    "question": "A company is migrating an application from on-premises servers to Amazon EC2 instances. As part of the migration design requirements, a solutions architect must implement infrastructure metric alarms. The company does not need to take action if CPU utilization increases to more than 50% for a short burst of time. However, if the CPU utilization increases to more than 50% and read IOPS on the disk are high at the same time, the company needs to act as soon as possible. The solutions architect also must reduce false alarms. What should the solutions architect do to meet these requirements?",
+    "options": {
+      "A": "Create Amazon CloudWatch composite alarms where possible.",
+      "B": "Create Amazon CloudWatch dashboards to visualize the metrics and react to issues quickly.",
+      "C": "Create Amazon CloudWatch Synthetics canaries to monitor the application and raise an alarm.",
+      "D": "Create single Amazon CloudWatch metric alarms with multiple metric thresholds where possible."
+    },
+    "correctAnswer": [
+      "A"
+    ],
+    "explanation": "A CloudWatch composite alarm combines the CPU-utilization alarm and the read-IOPS alarm with an AND rule, so it only fires when both conditions are true simultaneously, reducing false alarms compared to watching either metric alone. Dashboards (B) and Synthetics canaries (C) are for visualization/black-box monitoring, not correlating two metrics into one alarm, and a single alarm cannot natively AND together two independent metrics the way a composite alarm can (D).",
+    "needsReview": false
+  },
+  {
+    "id": 151,
+    "domain": "secure",
+    "question": "A company wants to migrate its on-premises data center to AWS. According to the company's compliance requirements, the company can use only the ap-northeast-3 Region. Company administrators are not permitted to connect VPCs to the internet. Which solutions will meet these requirements? (Choose two.)",
+    "options": {
+      "A": "Use AWS Control Tower to implement data residency guardrails to deny internet access and deny access to all AWS Regions except apnortheast-3.",
+      "B": "Use rules in AWS WAF to prevent internet access. Deny access to all AWS Regions except ap-northeast-3 in the AWS account settings.",
+      "C": "Use AWS Organizations to configure service control policies (SCPS) that prevent VPCs from gaining internet access. Deny access to all AWS Regions except ap-northeast-3.",
+      "D": "Create an outbound rule for the network ACL in each VPC to deny all traffic from 0.0.0.0/0. Create an IAM policy for each user to prevent the use of any AWS Region other than ap-northeast-3.",
+      "E": "Use AWS Config to activate managed rules to detect and alert for internet gateways and to detect and alert for new resources deployed outside of ap-northeast-3."
+    },
+    "correctAnswer": [
+      "A",
+      "C"
+    ],
+    "explanation": "AWS Control Tower's data residency guardrails (A) and AWS Organizations service control policies (C) are both preventive, account-wide controls that can deny VPC internet access (e.g., blocking internet gateway creation/attachment) and restrict all API activity to the ap-northeast-3 Region, scaling across every account in the organization from one place. WAF (B) operates on web traffic, not VPC-level internet connectivity or Region access, and network ACLs plus per-user IAM policies (D) are per-VPC/per-user and don't prevent an administrator from simply removing the deny rule or attaching an internet gateway, while AWS Config (E) is a detective control that only alerts after the fact rather than preventing the action.",
+    "needsReview": false
+  },
+  {
+    "id": 152,
+    "domain": "high-performing",
+    "question": "A company uses a three-tier web application to provide training to new employees. The application is accessed for only 12 hours every day. The company is using an Amazon RDS for MySQL DB instance to store information and wants to minimize costs. What should a solutions architect do to meet these requirements?",
+    "options": {
+      "A": "Configure an IAM policy for AWS Systems Manager Session Manager. Create an IAM role for the policy. Update the trust relationship of the role. Set up automatic start and stop for the DB instance.",
+      "B": "Create an Amazon ElastiCache for Redis cache cluster that gives users the ability to access the data from the cache when the DB instance is stopped. Invalidate the cache after the DB instance is started.",
+      "C": "Launch an Amazon EC2 instance. Create an IAM role that grants access to Amazon RDS. Attach the role to the EC2 instance. Configure a cron job to start and stop the EC2 instance on the desired schedule.",
+      "D": "Create AWS Lambda functions to start and stop the DB instance. Create Amazon EventBridge (Amazon CloudWatch Events) scheduled rules to invoke the Lambda functions. Configure the Lambda functions as event targets for the rules."
+    },
+    "correctAnswer": [
+      "D"
+    ],
+    "explanation": "Using Lambda functions triggered by EventBridge scheduled rules to start and stop the RDS instance automatically avoids the ongoing 12 hours per day of idle DB charges, and this pattern is fully managed with no servers to maintain. Running a cron job on an extra EC2 instance just to start/stop RDS (C) adds unnecessary cost and infrastructure, and Session Manager IAM configuration (A) or an ElastiCache layer (B) do not address stopping the DB instance at all.",
+    "needsReview": false
+  },
+  {
+    "id": 153,
+    "domain": "cost-optimized",
+    "question": "A company sells ringtones created from clips of popular songs. The files containing the ringtones are stored in Amazon S3 Standard and are at least 128 KB in size. The company has millions of files, but downloads are infrequent for ringtones older than 90 days. The company needs to save money on storage while keeping the most accessed files readily available for its users. Which action should the company take to meet these requirements MOST cost-effectively?",
+    "options": {
+      "A": "Configure S3 Standard-Infrequent Access (S3 Standard-IA) storage for the initial storage tier of the objects.",
+      "B": "Move the files to S3 Intelligent-Tiering and configure it to move objects to a less expensive storage tier after 90 days.",
+      "C": "Configure S3 inventory to manage objects and move them to S3 Standard-Infrequent Access (S3 Standard-1A) after 90 days.",
+      "D": "Implement an S3 Lifecycle policy that moves the objects from S3 Standard to S3 Standard-Infrequent Access (S3 Standard-1A) after 90 days."
+    },
+    "correctAnswer": [
+      "D"
+    ],
+    "explanation": "An S3 Lifecycle policy that automatically transitions objects from S3 Standard to S3 Standard-IA after 90 days is the standard, lowest-overhead way to cut storage cost for rarely-accessed older files while keeping the frequently-accessed recent ones in Standard; the 128 KB minimum object size mentioned satisfies Standard-IA's minimum billable object size, making the transition genuinely cost-effective. S3 Inventory (C) is just a reporting/auditing tool and does not move objects between storage classes, and Intelligent-Tiering (B) adds monitoring fees that are unnecessary since the 90-day access pattern is already well understood.",
+    "needsReview": false
+  },
+  {
+    "id": 154,
+    "domain": "secure",
+    "question": "A company needs to save the results from a medical trial to an Amazon S3 repository. The repository must allow a few scientists to add new files and must restrict all other users to read-only access. No users can have the ability to modify or delete any files in the repository. The company must keep every file in the repository for a minimum of 1 year after its creation date. Which solution will meet these requirements?",
+    "options": {
+      "A": "Use S3 Object Lock in governance mode with a legal hold of 1 year.",
+      "B": "Use S3 Object Lock in compliance mode with a retention period of 365 days.",
+      "C": "Use an IAM role to restrict all users from deleting or changing objects in the S3 bucket. Use an S3 bucket policy to only allow the IAM role.",
+      "D": "Configure the S3 bucket to invoke an AWS Lambda function every time an object is added. Configure the function to track the hash of the saved object so that modified objects can be marked accordingly."
+    },
+    "correctAnswer": [
+      "B"
+    ],
+    "explanation": "S3 Object Lock in compliance mode with a 365-day retention period enforces true WORM (write-once-read-many) protection that no user, including the root account, can override or delete during the retention window, satisfying the 'no users can modify or delete' requirement. Governance mode with a legal hold (A) still allows users with special permissions to remove the hold or delete objects, and IAM/bucket policies (C) or a Lambda hash-checker (D) are administrative controls that a sufficiently privileged user could still bypass or that don't actually block deletion at the storage layer.",
+    "needsReview": false
+  },
+  {
+    "id": 155,
+    "domain": "high-performing",
+    "question": "A large media company hosts a web application on AWS. The company wants to start caching confidential media files so that users around the world will have reliable access to the files. The content is stored in Amazon S3 buckets. The company must deliver the content quickly, regardless of where the requests originate geographically. Which solution will meet these requirements?",
+    "options": {
+      "A": "Use AWS DataSync to connect the S3 buckets to the web application.",
+      "B": "Deploy AWS Global Accelerator to connect the S3 buckets to the web application.",
+      "C": "Deploy Amazon CloudFront to connect the S3 buckets to CloudFront edge servers.",
+      "D": "Use Amazon Simple Queue Service (Amazon SQS) to connect the S3 buckets to the web application."
+    },
+    "correctAnswer": [
+      "C"
+    ],
+    "explanation": "Amazon CloudFront caches S3 content at edge locations around the world, delivering media files to users quickly regardless of their geographic location while reducing load on the S3 origin. AWS DataSync (A) is a data transfer/migration service, Amazon SQS (D) is a messaging queue, and neither provides content caching or delivery; Global Accelerator improves network path performance but doesn't cache content the way CloudFront does for this use case.",
+    "needsReview": false
+  },
+  {
+    "id": 156,
+    "domain": "high-performing",
+    "question": "A company produces batch data that comes from different databases. The company also produces live stream data from network sensors and application APIs. The company needs to consolidate all the data into one place for business analytics. The company needs to process the incoming data and then stage the data in different Amazon S3 buckets. Teams will later run one-time queries and import the data into a business intelligence tool to show key performance indicators (KPIs). Which combination of steps will meet these requirements with the LEAST operational overhead? (Choose two.)",
+    "options": {
+      "A": "Use Amazon Athena for one-time queries. Use Amazon QuickSight to create dashboards for KPIs.",
+      "B": "Use Amazon Kinesis Data Analytics for one-time queries. Use Amazon QuickSight to create dashboards for KPIs.",
+      "C": "Create custom AWS Lambda functions to move the individual records from the databases to an Amazon Redshift cluster.",
+      "D": "Use an AWS Glue extract, transform, and load (ETL) job to convert the data into JSON format. Load the data into multiple Amazon OpenSearch Service (Amazon Elasticsearch Service) clusters.",
+      "E": "Use blueprints in AWS Lake Formation to identify the data that can be ingested into a data lake. Use AWS Glue to crawl the source, extract the data, and load the data into Amazon S3 in Apache Parquet format."
+    },
+    "correctAnswer": [
+      "A",
+      "E"
+    ],
+    "explanation": "Using AWS Lake Formation blueprints with AWS Glue to crawl, extract, and load both batch and streaming sources into S3 in Parquet format builds the required data lake with minimal custom code, and Amazon Athena plus QuickSight then handles the ad hoc one-time queries and KPI dashboards directly against that S3 data with no servers to manage. This overrides the source text's stated 'A and C': option C proposes hand-written Lambda functions moving records into Redshift, which contradicts the stated requirement to stage data in S3 buckets and directly conflicts with 'the LEAST operational overhead' since it requires bespoke per-record integration code; Kinesis Data Analytics (B) is a streaming SQL service, not a tool for ad hoc one-time queries.",
+    "needsReview": false
+  },
+  {
+    "id": 157,
+    "domain": "resilient",
+    "question": "A company stores data in an Amazon Aurora PostgreSQL DB cluster. The company must store all the data for 5 years and must delete all the data after 5 years. The company also must indefinitely keep audit logs of actions that are performed within the database. Currently, the company has automated backups configured for Aurora.\r\nWhich combination of steps should a solutions architect take to meet these requirements? (Choose two.)",
+    "options": {
+      "A": "Take a manual snapshot of the DB cluster.",
+      "B": "Create a lifecycle policy for the automated backups.",
+      "C": "Configure automated backup retention for 5 years.",
+      "D": "Configure an Amazon CloudWatch Logs export for the DB cluster.",
+      "E": "Use AWS Backup to take the backups and to keep the backups for 5 years."
+    },
+    "correctAnswer": [
+      "D",
+      "E"
+    ],
+    "explanation": "Enabling CloudWatch Logs export for the Aurora cluster captures database activity logs and can retain them indefinitely in CloudWatch/S3, satisfying the permanent audit-log requirement, while AWS Backup can create and retain backups for exactly 5 years on a defined lifecycle, satisfying the data-retention-then-deletion requirement. Native Aurora automated backup retention tops out at 35 days so it cannot be configured for 5 years (C), and a one-time manual snapshot (A) or a 'lifecycle policy for automated backups' (B, which isn't a feature RDS/Aurora automated backups support) do not provide the required indefinite audit trail or scheduled 5-year expiration.",
+    "needsReview": false
+  },
+  {
+    "id": 158,
+    "domain": "high-performing",
+    "question": "A solutions architect is optimizing a website for an upcoming musical event. Videos of the performances will be streamed in real time and then will be available on demand. The event is expected to attract a global online audience.\r\nWhich service will improve the performance of both the real-time and on-demand streaming?",
+    "options": {
+      "A": "Amazon CloudFront",
+      "B": "AWS Global Accelerator",
+      "C": "Amazon Route 53",
+      "D": "Amazon S3 Transfer Acceleration"
+    },
+    "correctAnswer": [
+      "A"
+    ],
+    "explanation": "Amazon CloudFront can distribute both live (real-time) streaming video and on-demand video content globally from edge locations, improving performance for both use cases in one service. AWS Global Accelerator (B) improves network path performance for TCP/UDP applications but does not provide content caching for video segments the way CloudFront's edge network does, so it is not the best fit for streaming media delivery.",
+    "needsReview": false
+  },
+  {
+    "id": 159,
+    "domain": "secure",
+    "question": "A company is running a publicly accessible serverless application that uses Amazon API Gateway and AWS Lambda. The application's traffic recently spiked due to fraudulent requests from botnets.\r\nWhich steps should a solutions architect take to block requests from unauthorized users? (Choose two.)",
+    "options": {
+      "A": "Create a usage plan with an API key that is shared with genuine users only.",
+      "B": "Integrate logic within the Lambda function to ignore the requests from fraudulent IP addresses.",
+      "C": "Implement an AWS WAF rule to target malicious requests and trigger actions to filter them out.",
+      "D": "Convert the existing public API to a private API. Update the DNS records to redirect users to the new API endpoint.",
+      "E": "Create an IAM role for each user attempting to access the API. A user will assume the role when making the API call."
+    },
+    "correctAnswer": [
+      "A",
+      "C"
+    ],
+    "explanation": "Requiring an API key tied to a usage plan filters out anonymous botnet callers that don't hold a valid key, and an AWS WAF rule can detect and block malicious request patterns (rate-based rules, bad IP reputation lists) in front of API Gateway, together directly reducing fraudulent traffic reaching the backend. Hardcoding IP-blocking logic inside the Lambda function (B) is not scalable or maintainable, converting to a private API (D) would break access for legitimate public users, and creating an IAM role per external user (E) is impractical for a public-facing API with unknown callers.",
+    "needsReview": false
+  },
+  {
+    "id": 160,
+    "domain": "cost-optimized",
+    "question": "An ecommerce company hosts its analytics application in the AWS Cloud. The application generates about 300 MB of data each month. The data is stored in JSON format. The company is evaluating a disaster recovery solution to back up the data. The data must be accessible in milliseconds if it is needed, and the data must be kept for 30 days.\r\nWhich solution meets these requirements MOST cost-effectively?",
+    "options": {
+      "A": "Amazon OpenSearch Service (Amazon Elasticsearch Service)",
+      "B": "Amazon S3 Glacier",
+      "C": "Amazon S3 Standard",
+      "D": "Amazon RDS for PostgreSQL"
+    },
+    "correctAnswer": [
+      "C"
+    ],
+    "explanation": "At only 300 MB/month, storing the JSON data in S3 Standard is inexpensive and provides millisecond-level access, meeting both the retrieval-speed and cost requirements; a 30-day lifecycle can then simply age out old backups. Amazon S3 Glacier (B) does not offer millisecond retrieval (retrieval takes minutes to hours), and OpenSearch (A) or RDS (D) are far more expensive, purpose-built engines that are unnecessary overkill just to store and retrieve small JSON backup files.",
+    "needsReview": false
+  },
+  {
+    "id": 161,
+    "domain": "resilient",
+    "question": "A company has a small Python application that processes JSON documents and outputs the results to an on-premises SQL database. The application runs thousands of times each day. The company wants to move the application to the AWS Cloud. The company needs a highly available solution that maximizes scalability and minimizes operational overhead.\r\nWhich solution will meet these requirements?",
+    "options": {
+      "A": "Place the JSON documents in an Amazon S3 bucket. Run the Python code on multiple Amazon EC2 instances to process the documents. Store the results in an Amazon Aurora DB cluster.",
+      "B": "Place the JSON documents in an Amazon S3 bucket. Create an AWS Lambda function that runs the Python code to process the documents as they arrive in the S3 bucket. Store the results in an Amazon Aurora DB cluster.",
+      "C": "Place the JSON documents in an Amazon Elastic Block Store (Amazon EBS) volume. Use the EBS Multi-Attach feature to attach the volume to multiple Amazon EC2 instances. Run the Python code on the EC2 instances to process the documents. Store the results on an Amazon RDS DB instance.",
+      "D": "Place the JSON documents in an Amazon Simple Queue Service (Amazon SQS) queue as messages. Deploy the Python code as a container on an Amazon Elastic Container Service (Amazon ECS) cluster that is configured with the Amazon EC2 launch type. Use the container to process the SQS messages. Store the results on an Amazon RDS DB instance."
+    },
+    "correctAnswer": [
+      "B"
+    ],
+    "explanation": "Triggering a Lambda function directly from S3 object-creation events to run the existing Python code is fully serverless, scales automatically with the thousands of daily invocations, and requires no servers to manage, and Aurora provides a highly available managed relational store for the results. Running the code on EC2 instances (A, C) requires managing and scaling servers yourself, and building a container/queue pipeline on ECS (D) adds unnecessary operational complexity for a simple, event-driven JSON-processing workload.",
+    "needsReview": false
+  },
+  {
+    "id": 162,
+    "domain": "high-performing",
+    "question": "A company wants to use high performance computing (HPC) infrastructure on AWS for financial risk modeling. The company's HPC workloads run on Linux. Each HPC workflow runs on hundreds of Amazon EC2 Spot Instances, is short-lived, and generates thousands of output files that are ultimately stored in persistent storage for analytics and long-term future use.\r\nThe company seeks a cloud storage solution that permits the copying of on-premises data to long-term persistent storage to make data available for processing by all EC2 instances. The solution should also be a high performance file system that is integrated with persistent storage to read and write datasets and output files.\r\nWhich combination of AWS services meets these requirements?",
+    "options": {
+      "A": "Amazon FSx for Lustre integrated with Amazon S3",
+      "B": "Amazon FSx for Windows File Server integrated with Amazon S3",
+      "C": "Amazon S3 Glacier integrated with Amazon Elastic Block Store (Amazon EBS)",
+      "D": "Amazon S3 bucket with a VPC endpoint integrated with an Amazon Elastic Block Store (Amazon EBS) General Purpose SSD (gp2) volume"
+    },
+    "correctAnswer": [
+      "A"
+    ],
+    "explanation": "Amazon FSx for Lustre is a high-performance, POSIX-compliant parallel file system purpose-built for HPC workloads, and it integrates natively with S3 so on-premises data can be copied into S3 and then transparently accessed and written back by the Lustre file system across hundreds of Spot Instances. FSx for Windows File Server (B) targets SMB/Windows workloads, not Linux HPC, and pairing S3 Glacier or a plain S3 bucket with EBS (C, D) does not provide the shared, high-throughput parallel file system needed to serve hundreds of concurrent compute nodes.",
+    "needsReview": false
+  },
+  {
+    "id": 163,
+    "domain": "resilient",
+    "question": "A company is building a containerized application on premises and decides to move the application to AWS. The application will have thousands of users soon after it is deployed. The company is unsure how to manage the deployment of containers at scale. The company needs to deploy the containerized application in a highly available architecture that minimizes operational overhead.\r\nWhich solution will meet these requirements?",
+    "options": {
+      "A": "Store container images in an Amazon Elastic Container Registry (Amazon ECR) repository. Use an Amazon Elastic Container Service (Amazon ECS) cluster with the AWS Fargate launch type to run the containers. Use target tracking to scale automatically based on demand.",
+      "B": "Store container images in an Amazon Elastic Container Registry (Amazon ECR) repository. Use an Amazon Elastic Container Service (Amazon ECS) cluster with the Amazon EC2 launch type to run the containers. Use target tracking to scale automatically based on demand.",
+      "C": "Store container images in a repository that runs on an Amazon EC2 instance. Run the containers on EC2 instances that are spread across multiple Availability Zones. Monitor the average CPU utilization in Amazon CloudWatch. Launch new EC2 instances as needed.",
+      "D": "Create an Amazon EC2 Amazon Machine Image (AMI) that contains the container image. Launch EC2 instances in an Auto Scaling group across multiple Availability Zones. Use an Amazon CloudWatch alarm to scale out EC2 instances when the average CPU utilization threshold is breached."
+    },
+    "correctAnswer": [
+      "A"
+    ],
+    "explanation": "Running containers on Amazon ECS with the Fargate launch type removes the need to provision or manage any underlying EC2 instances, and target-tracking scaling policies automatically adjust capacity to match demand, giving a highly available, low-operational-overhead deployment at scale. The EC2 launch type (B) still requires managing the underlying instances (patching, capacity), and options C and D require manually building and monitoring EC2-based scaling and container distribution, adding significant operational burden.",
+    "needsReview": false
+  },
+  {
+    "id": 164,
+    "domain": "resilient",
+    "question": "A company has two applications: a sender application that sends messages with payloads to be processed and a processing application intended to receive the messages with payloads. The company wants to implement an AWS service to handle messages between the two applications. The sender application can send about 1,000 messages each hour. The messages may take up to 2 days to be processed: If the messages fail to process, they must be retained so that they do not impact the processing of any remaining messages.\r\nWhich solution meets these requirements and is the MOST operationally efficient?",
+    "options": {
+      "A": "Set up an Amazon EC2 instance running a Redis database. Configure both applications to use the instance. Store, process, and delete the messages, respectively.",
+      "B": "Use an Amazon Kinesis data stream to receive the messages from the sender application. Integrate the processing application with the Kinesis Client Library (KCL).",
+      "C": "Integrate the sender and processor applications with an Amazon Simple Queue Service (Amazon SQS) queue. Configure a dead-letter queue to collect the messages that failed to process.",
+      "D": "Subscribe the processing application to an Amazon Simple Notification Service (Amazon SNS) topic to receive notifications to process. Integrate the sender application to write to the SNS topic."
+    },
+    "correctAnswer": [
+      "C"
+    ],
+    "explanation": "An SQS queue naturally buffers messages until the processing application is ready (supporting the up-to-2-day processing window), and attaching a dead-letter queue isolates messages that repeatedly fail so they don't block or impact the processing of the remaining messages, all with minimal operational effort. A self-managed Redis instance on EC2 (A) requires manual operations, and Kinesis (B) and SNS (D) are designed for streaming fan-out/pub-sub rather than reliable point-to-point processing with isolation of failed messages.",
+    "needsReview": false
+  },
+  {
+    "id": 165,
+    "domain": "secure",
+    "question": "A solutions architect must design a solution that uses Amazon CloudFront with an Amazon S3 origin to store a static website. The company's security policy requires that all website traffic be inspected by AWS WAF.\r\nHow should the solutions architect comply with these requirements?",
+    "options": {
+      "A": "Configure an S3 bucket policy to accept requests coming from the AWS WAF Amazon Resource Name (ARN) only.",
+      "B": "Configure Amazon CloudFront to forward all incoming requests to AWS WAF before requesting content from the S3 origin.",
+      "C": "Configure a security group that allows Amazon CloudFront IP addresses to access Amazon S3 only. Associate AWS WAF to CloudFront.",
+      "D": "Configure Amazon CloudFront and Amazon S3 to use an origin access identity (OAI) to restrict access to the S3 bucket. Enable AWS WAF on the distribution."
+    },
+    "correctAnswer": [
+      "D"
+    ],
+    "explanation": "Using an origin access identity (OAI) ensures the S3 bucket can only be reached through the CloudFront distribution (blocking direct S3 access), and enabling AWS WAF on that CloudFront distribution ensures every request is inspected before reaching the origin, satisfying the security policy. A bucket policy that only trusts the WAF ARN (A) is not how WAF integrates with S3, and restricting access via security groups (C) doesn't apply to S3 since S3 doesn't sit behind security groups.",
+    "needsReview": false
+  },
+  {
+    "id": 166,
+    "domain": "high-performing",
+    "question": "Organizers for a global event want to put daily reports online as static HTML pages. The pages are expected to generate millions of views from users around the world. The files are stored in an Amazon S3 bucket. A solutions architect has been asked to design an efficient and effective solution.\r\nWhich action should the solutions architect take to accomplish this?",
+    "options": {
+      "A": "Generate presigned URLs for the files.",
+      "B": "Use cross-Region replication to all Regions.",
+      "C": "Use the geoproximity feature of Amazon Route 53.",
+      "D": "Use Amazon CloudFront with the S3 bucket as its origin."
+    },
+    "correctAnswer": [
+      "D"
+    ],
+    "explanation": "Fronting the S3 bucket with Amazon CloudFront caches the static HTML pages at edge locations worldwide, letting millions of global users get fast, low-latency access while dramatically reducing direct load and cost on the S3 origin. Presigned URLs (A) only manage temporary access to individual objects and provide no caching benefit at this scale, and cross-Region replication (B) or Route 53 geoproximity routing (C) add significant operational complexity compared to simply placing CloudFront in front of the bucket.",
+    "needsReview": false
+  },
+  {
+    "id": 167,
+    "domain": "cost-optimized",
+    "question": "A company runs a production application on a fleet of Amazon EC2 instances. The application reads the data from an Amazon SQS queue and processes the messages in parallel. The message volume is unpredictable and often has intermittent traffic. This application should continually process messages without any downtime.\r\nWhich solution meets these requirements MOST cost-effectively?",
+    "options": {
+      "A": "Use Spot Instances exclusively to handle the maximum capacity required.",
+      "B": "Use Reserved Instances exclusively to handle the maximum capacity required.",
+      "C": "Use Reserved Instances for the baseline capacity and use Spot Instances to handle additional capacity.",
+      "D": "Use Reserved Instances for the baseline capacity and use On-Demand Instances to handle additional capacity."
+    },
+    "correctAnswer": [
+      "C"
+    ],
+    "explanation": "Reserved Instances cover the guaranteed baseline capacity needed to keep processing messages without downtime, while Spot Instances cost-effectively absorb the unpredictable additional load spikes, since SQS-based parallel processing naturally tolerates the interruption risk of Spot capacity. Using Spot exclusively (A) risks a gap in baseline processing if instances are reclaimed, and using Reserved Instances alone (B) or paying full On-Demand rates for burst capacity (D) is more expensive than mixing in Spot for the variable portion.",
+    "needsReview": false
+  },
+  {
+    "id": 168,
+    "domain": "secure",
+    "question": "A security team wants to limit access to specific services or actions in all of the team's AWS accounts. All accounts belong to a large organization in AWS Organizations. The solution must be scalable and there must be a single point where permissions can be maintained.\r\nWhat should a solutions architect do to accomplish this?",
+    "options": {
+      "A": "Create an ACL to provide access to the services or actions.",
+      "B": "Create a security group to allow accounts and attach it to user groups.",
+      "C": "Create cross-account roles in each account to deny access to the services or actions.",
+      "D": "Create a service control policy in the root organizational unit to deny access to the services or actions."
+    },
+    "correctAnswer": [
+      "D"
+    ],
+    "explanation": "A service control policy (SCP) attached at the root organizational unit in AWS Organizations centrally denies access to specified services or actions across every account in the organization from a single, scalable point of management. Security groups (B) and network ACLs operate at the network layer and cannot restrict IAM API actions, and per-account cross-account roles (C) would need to be replicated and maintained separately in every account, defeating the single-point-of-maintenance requirement.",
+    "needsReview": false
+  },
+  {
+    "id": 169,
+    "domain": "secure",
+    "question": "A company is concerned about the security of its public web application due to recent web attacks. The application uses an Application Load Balancer (ALB). A solutions architect must reduce the risk of DDoS attacks against the application.\r\nWhat should the solutions architect do to meet this requirement?",
+    "options": {
+      "A": "Add an Amazon Inspector agent to the AL",
+      "B": "B. Configure Amazon Macie to prevent attacks.",
+      "C": "Enable AWS Shield Advanced to prevent attacks.",
+      "D": "Configure Amazon GuardDuty to monitor the ALB."
+    },
+    "correctAnswer": [
+      "C"
+    ],
+    "explanation": "AWS Shield Advanced provides enhanced, managed DDoS protection with 24/7 DRT support and cost protection for ALB-fronted applications, directly reducing the risk of DDoS attacks as required. Amazon GuardDuty (D) is a threat-detection service that alerts on suspicious activity but does not itself mitigate DDoS traffic, and Amazon Macie (garbled option B) is a data-classification/PII-discovery service unrelated to DDoS protection.",
+    "needsReview": false
+  },
+  {
+    "id": 170,
+    "domain": "secure",
+    "question": "A company's web application is running on Amazon EC2 instances behind an Application Load Balancer. The company recently changed its policy, which now requires the application to be accessed from one specific country only.\r\nWhich configuration will meet this requirement?",
+    "options": {
+      "A": "Configure the security group for the EC2 instances.",
+      "B": "Configure the security group on the Application Load Balancer.",
+      "C": "Configure AWS WAF on the Application Load Balancer in a VPC.",
+      "D": "Configure the network ACL for the subnet that contains the EC2 instances."
+    },
+    "correctAnswer": [
+      "C"
+    ],
+    "explanation": "AWS WAF supports geographic-match (geo-restriction) rules that can be attached to the Application Load Balancer to allow or block requests based on the requester's country, precisely meeting the single-country access requirement. Security groups (A, B) and network ACLs (D) filter traffic by IP address/port, not by geographic origin, so they cannot enforce a country-based access policy.",
+    "needsReview": false
+  },
+  {
+    "id": 171,
+    "domain": "cost-optimized",
+    "question": "A company provides an API to its users that automates inquiries for tax computations based on item prices. The company experiences a larger number of inquiries during the holiday season only that cause slower response times. A solutions architect needs to design a solution that is scalable and elastic.\r\nWhat should the solutions architect do to accomplish this?",
+    "options": {
+      "A": "Provide an API hosted on an Amazon EC2 instance. The EC2 instance performs the required computations when the API request is made.",
+      "B": "Design a REST API using Amazon API Gateway that accepts the item names. API Gateway passes item names to AWS Lambda for tax computations.",
+      "C": "Create an Application Load Balancer that has two Amazon EC2 instances behind it. The EC2 instances will compute the tax on the received item names.",
+      "D": "Design a REST API using Amazon API Gateway that connects with an API hosted on an Amazon EC2 instance. API Gateway accepts and passes the item names to the EC2 instance for tax computations."
+    },
+    "correctAnswer": [
+      "B"
+    ],
+    "explanation": "Amazon API Gateway backed by AWS Lambda is a fully serverless combination that scales automatically and elastically with the seasonal spike in holiday inquiries, and incurs no cost when idle, unlike an always-on EC2-based backend. Provisioning EC2 instances behind the API, whether standalone or behind an ALB (A, C, D), means paying for and managing fixed capacity that doesn't elastically shrink and grow with the sporadic seasonal traffic pattern as efficiently as Lambda does.",
+    "needsReview": false
+  },
+  {
+    "id": 172,
+    "domain": "secure",
+    "question": "A solutions architect is creating a new Amazon CloudFront distribution for an application. Some of the information submitted by users is sensitive. The application uses HTTPS but needs another layer of security. The sensitive information should.be protected throughout the entire application stack, and access to the information should be restricted to certain applications.\r\nWhich action should the solutions architect take?",
+    "options": {
+      "A": "Configure a CloudFront signed URL.",
+      "B": "Configure a CloudFront signed cookie.",
+      "C": "Configure a CloudFront field-level encryption profile.",
+      "D": "Configure CloudFront and set the Origin Protocol Policy setting to HTTPS Only for the Viewer Protocol Policy."
+    },
+    "correctAnswer": [
+      "C"
+    ],
+    "explanation": "CloudFront field-level encryption keeps specific sensitive fields encrypted with a public key from the viewer all the way through to the origin and any backend systems, so only the applications holding the matching private key can decrypt them, protecting the data throughout the entire application stack as required. Signed URLs and signed cookies (A, B) only restrict who can access content, not encrypt sensitive fields end-to-end, and setting the origin protocol policy to HTTPS-only (D) protects data merely in transit between CloudFront and the origin, not throughout the whole application stack. This is consistent with the repository's prior fix for this exact question (commit 8a65bf4, issue #41).",
+    "needsReview": false
+  },
+  {
+    "id": 173,
+    "domain": "high-performing",
+    "question": "A gaming company hosts a browser-based application on AWS. The users of the application consume a large number of videos and images that are stored in Amazon S3. This content is the same for all users.\r\nThe application has increased in popularity, and millions of users worldwide accessing these media files. The company wants to provide the files to the users while reducing the load on the origin.\r\nWhich solution meets these requirements MOST cost-effectively?",
+    "options": {
+      "A": "Deploy an AWS Global Accelerator accelerator in front of the web servers.",
+      "B": "Deploy an Amazon CloudFront web distribution in front of the S3 bucket.",
+      "C": "Deploy an Amazon ElastiCache for Redis instance in front of the web servers.",
+      "D": "Deploy an Amazon ElastiCache for Memcached instance in front of the web servers."
+    },
+    "correctAnswer": [
+      "B"
+    ],
+    "explanation": "Placing an Amazon CloudFront web distribution in front of the S3 bucket caches the shared videos and images at edge locations, serving millions of users worldwide while significantly reducing the number of requests that hit the S3 origin, all at low cost. Global Accelerator (A) is intended for improving network path performance to compute/load-balancer endpoints, not caching S3-hosted static media, and standing up ElastiCache (C, D) in front of web servers doesn't apply here since the content is served directly from S3, not from an application server.",
+    "needsReview": false
+  },
+  {
+    "id": 174,
+    "domain": "resilient",
+    "question": "A company has a multi-tier application that runs six front-end web servers in an Amazon EC2 Auto Scaling group in a single Availability Zone behind an Application Load Balancer (ALB). A solutions architect needs to modify the infrastructure to be highly available without modifying the application.\r\nWhich architecture should the solutions architect choose that provides high availability?",
+    "options": {
+      "A": "Create an Auto Scaling group that uses three instances across each of two Regions.",
+      "B": "Modify the Auto Scaling group to use three instances across each of two Availability Zones.",
+      "C": "Create an Auto Scaling template that can be used to quickly create more instances in another Region.",
+      "D": "Change the ALB in front of the Amazon EC2 instances in a round-robin configuration to balance traffic to the web tier."
+    },
+    "correctAnswer": [
+      "B"
+    ],
+    "explanation": "Spreading the Auto Scaling group's instances across three instances in each of two Availability Zones behind the existing ALB provides true high availability without any change to the application itself, since the ALB and ASG already support multi-AZ operation transparently. Using two separate Regions (A, C) introduces cross-Region complexity and likely requires application changes for data replication and routing, and manually round-robining the ALB (D) isn't a real configuration option and doesn't add AZ redundancy.",
+    "needsReview": false
+  },
+  {
+    "id": 175,
+    "domain": "high-performing",
+    "question": "An ecommerce company has an order-processing application that uses Amazon API Gateway and an AWS Lambda function. The application stores data in an Amazon Aurora PostgreSQL database. During a recent sales event, a sudden surge in customer orders occurred. Some customers experienced timeouts, and the application did not process the orders of those customers.\r\nA solutions architect determined that the CPU utilization and memory utilization were high on the database because of a large number of open connections. The solutions architect needs to prevent the timeout errors while making the least possible changes to the application.\r\nWhich solution will meet these requirements?",
+    "options": {
+      "A": "Configure provisioned concurrency for the Lambda function. Modify the database to be a global database in multiple AWS Regions.",
+      "B": "Use Amazon RDS Proxy to create a proxy for the database. Modify the Lambda function to use the RDS Proxy endpoint instead of the database endpoint.",
+      "C": "Create a read replica for the database in a different AWS Region. Use query string parameters in API Gateway to route traffic to the read replica.",
+      "D": "Migrate the data from Aurora PostgreSQL to Amazon DynamoDB by using AWS Database Migration Service (AWS DMS). Modify the Lambda function to use the DynamoDB table."
+    },
+    "correctAnswer": [
+      "B"
+    ],
+    "explanation": "Amazon RDS Proxy pools and multiplexes database connections from the Lambda functions, preventing the connection exhaustion and high CPU/memory utilization that caused timeouts during the traffic surge, and only requires changing the Lambda function's connection endpoint, which is the least invasive change. Provisioned concurrency plus a multi-Region global database (A) does not address the root cause of too many open DB connections, and migrating to a read replica in another Region with query-string routing (C) or moving the whole database to DynamoDB (D) both involve far more application and architecture changes than necessary.",
+    "needsReview": false
+  },
+  {
+    "id": 176,
+    "domain": "secure",
+    "question": "An application runs on Amazon EC2 instances in private subnets. The application needs to access an Amazon DynamoDB table. What is the MOST secure way to access the table while ensuring that the traffic does not leave the AWS network?",
+    "options": {
+      "A": "Use a VPC endpoint for DynamoD",
+      "B": "B. Use a NAT gateway in a public subnet.",
+      "C": "Use a NAT instance in a private subnet.",
+      "D": "Use the internet gateway attached to the VPC.\r\n\r\nTopic 1"
+    },
+    "correctAnswer": [
+      "A"
+    ],
+    "explanation": "A VPC (gateway) endpoint for DynamoDB lets EC2 instances in private subnets reach the DynamoDB table entirely over the AWS private network, without any traffic ever traversing the public internet, which is the most secure option. Routing through a NAT gateway or NAT instance (B, C) or an internet gateway (D) all send traffic out to the public internet (even if ultimately reaching an AWS public endpoint), which does not satisfy the requirement that traffic never leave the AWS network.",
+    "needsReview": false
+  },
+  {
+    "id": 177,
+    "domain": "high-performing",
+    "question": "An entertainment company is using Amazon DynamoDB to store media metadata. The application is read intensive and experiencing delays. The company does not have staff to handle additional operational overhead and needs to improve the performance efficiency of DynamoDB without reconfiguring the application.\r\nWhat should a solutions architect recommend to meet this requirement?",
+    "options": {
+      "A": "Use Amazon ElastiCache for Redis.",
+      "B": "Use Amazon DynamoDB Accelerator (DAX).",
+      "C": "Replicate data by using DynamoDB global tables.",
+      "D": "Use Amazon ElastiCache for Memcached with Auto Discovery enabled."
+    },
+    "correctAnswer": [
+      "B"
+    ],
+    "explanation": "Amazon DynamoDB Accelerator (DAX) is a fully managed, in-memory caching layer built specifically for DynamoDB that transparently improves read performance for read-intensive workloads without any application code changes, minimizing operational overhead. ElastiCache for Redis or Memcached (A, D) would require the application to be reconfigured to explicitly manage the cache, and DynamoDB global tables (C) address multi-Region replication, not single-Region read latency.",
+    "needsReview": false
+  },
+  {
+    "id": 178,
+    "domain": "resilient",
+    "question": "A company's infrastructure consists of Amazon EC2 instances and an Amazon RDS DB instance in a single AWS Region. The company wants to back up its data in a separate Region.\r\nWhich solution will meet these requirements with the LEAST operational overhead?",
+    "options": {
+      "A": "Use AWS Backup to copy EC2 backups and RDS backups to the separate Region.",
+      "B": "Use Amazon Data Lifecycle Manager (Amazon DLM) to copy EC2 backups and RDS backups to the separate Region.",
+      "C": "Create Amazon Machine Images (AMIs) of the EC2 instances. Copy the AMIs to the separate Region. Create a read replica for the RDS DB instance in the separate Region.",
+      "D": "Create Amazon Elastic Block Store (Amazon EBS) snapshots. Copy the EBS snapshots to the separate Region. Create RDS snapshots. Export the RDS snapshots to Amazon S3. Configure S3 Cross-Region Replication (CRR) to the separate Region."
+    },
+    "correctAnswer": [
+      "A"
+    ],
+    "explanation": "AWS Backup natively supports cross-Region copy for both EC2 (via EBS snapshot backups) and RDS backups from a single managed service and policy, providing the lowest operational overhead. Amazon Data Lifecycle Manager (B) only manages EBS snapshots and AMIs, not RDS backups, so it cannot fully meet the requirement, and manually creating/copying AMIs plus a read replica (C) or chaining EBS snapshots, RDS snapshot exports, and S3 CRR (D) both require significantly more manual setup and ongoing management than a single AWS Backup plan.",
+    "needsReview": false
+  },
+  {
+    "id": 179,
+    "domain": "secure",
+    "question": "A solutions architect needs to securely store a database user name and password that an application uses to access an Amazon RDS DB instance. The application that accesses the database runs on an Amazon EC2 instance. The solutions architect wants to create a secure parameter in AWS Systems Manager Parameter Store.\r\nWhat should the solutions architect do to meet this requirement?",
+    "options": {
+      "A": "Create an IAM role that has read access to the Parameter Store parameter. Allow Decrypt access to an AWS Key Management Service (AWS KMS) key that is used to encrypt the parameter. Assign this IAM role to the EC2 instance.",
+      "B": "Create an IAM policy that allows read access to the Parameter Store parameter. Allow Decrypt access to an AWS Key Management Service (AWS KMS) key that is used to encrypt the parameter. Assign this IAM policy to the EC2 instance.",
+      "C": "Create an IAM trust relationship between the Parameter Store parameter and the EC2 instance. Specify Amazon RDS as a principal in the trust policy.",
+      "D": "Create an IAM trust relationship between the DB instance and the EC2 instance. Specify Systems Manager as a principal in the trust policy."
+    },
+    "correctAnswer": [
+      "A"
+    ],
+    "explanation": "EC2 instances can only be granted permissions through an IAM role attached as an instance profile; creating an IAM role with read access to the SecureString parameter and KMS Decrypt permission, then assigning that role to the EC2 instance, is the correct and secure mechanism. An IAM policy cannot be assigned directly to an EC2 instance without a role (B), and Parameter Store parameters and RDS/Systems Manager do not use IAM 'trust relationships' with EC2 instances the way options C and D describe, since trust policies are for roles being assumed, not for granting resource access.",
+    "needsReview": false
+  },
+  {
+    "id": 180,
+    "domain": "secure",
+    "question": "A company is designing a cloud communications platform that is driven by APIs. The application is hosted on Amazon EC2 instances behind a Network Load Balancer (NLB). The company uses Amazon API Gateway to provide external users with access to the application through APIs. The company wants to protect the platform against web exploits like SQL injection and also wants to detect and mitigate large, sophisticated DDoS attacks.\r\nWhich combination of solutions provides the MOST protection? (Choose two.)",
+    "options": {
+      "A": "Use AWS WAF to protect the NL",
+      "B": "B. Use AWS Shield Advanced with the NLB.",
+      "C": "Use AWS WAF to protect Amazon API Gateway.",
+      "D": "Use Amazon GuardDuty with AWS Shield Standard",
+      "E": "Use AWS Shield Standard with Amazon API Gateway."
+    },
+    "correctAnswer": [
+      "B",
+      "C"
+    ],
+    "explanation": "AWS WAF cannot be attached directly to a Network Load Balancer, so protecting the API Gateway front door with AWS WAF (C) covers web exploits like SQL injection, while AWS Shield Advanced attached to the NLB (B) adds enhanced, managed protection against large-scale DDoS attacks at the network layer where WAF cannot reach. Shield Standard (D, E) only provides baseline, automatic DDoS protection without the advanced detection, mitigation, and cost protection needed for large, sophisticated attacks, and WAF cannot be applied to the NLB itself (A) since WAF only integrates with ALB, API Gateway, CloudFront, and AppSync.",
+    "needsReview": false
+  },
+  {
+    "id": 181,
+    "domain": "resilient",
+    "question": "A company has a legacy data processing application that runs on Amazon EC2 instances. Data is processed sequentially, but the order of results does not matter. The application uses a monolithic architecture. The only way that the company can scale the application to meet increased demand is to increase the size of the instances.\r\nThe company's developers have decided to rewrite the application to use a microservices architecture on Amazon Elastic Container Service (Amazon ECS).\r\nWhat should a solutions architect recommend for communication between the microservices?",
+    "options": {
+      "A": "Create an Amazon Simple Queue Service (Amazon SQS) queue. Add code to the data producers, and send data to the queue. Add code to the data consumers to process data from the queue.",
+      "B": "Create an Amazon Simple Notification Service (Amazon SNS) topic. Add code to the data producers, and publish notifications to the topic. Add code to the data consumers to subscribe to the topic.",
+      "C": "Create an AWS Lambda function to pass messages. Add code to the data producers to call the Lambda function with a data object. Add code to the data consumers to receive a data object that is passed from the Lambda function.",
+      "D": "Create an Amazon DynamoDB table. Enable DynamoDB Streams. Add code to the data producers to insert data into the table. Add code to the data consumers to use the DynamoDB Streams API to detect new table entries and retrieve the data."
+    },
+    "correctAnswer": [
+      "A"
+    ],
+    "explanation": "An SQS queue decouples the producer and consumer microservices, letting each scale independently while durably buffering messages between them, which fits a use case where processing order doesn't matter. SNS (B) is a pub/sub notification service without durable message retention for asynchronous processing at the consumer's own pace, a custom Lambda-to-Lambda call (C) creates tight synchronous coupling between producers and consumers, and using DynamoDB Streams (D) as a message bus is a much more complex and non-standard pattern for simple inter-service messaging.",
+    "needsReview": false
+  },
+  {
+    "id": 182,
+    "domain": "resilient",
+    "question": "A company wants to migrate its MySQL database from on premises to AWS. The company recently experienced a database outage that significantly impacted the business. To ensure this does not happen again, the company wants a reliable database solution on AWS that minimizes data loss and stores every transaction on at least two nodes.\r\nWhich solution meets these requirements?",
+    "options": {
+      "A": "Create an Amazon RDS DB instance with synchronous replication to three nodes in three Availability Zones.",
+      "B": "Create an Amazon RDS MySQL DB instance with Multi-AZ functionality enabled to synchronously replicate the data.",
+      "C": "Create an Amazon RDS MySQL DB instance and then create a read replica in a separate AWS Region that synchronously replicates the data.",
+      "D": "Create an Amazon EC2 instance with a MySQL engine installed that triggers an AWS Lambda function to synchronously replicate the data to an Amazon RDS MySQL DB instance."
+    },
+    "correctAnswer": [
+      "B"
+    ],
+    "explanation": "Amazon RDS Multi-AZ synchronously replicates every transaction to a standby instance in a second Availability Zone before acknowledging a write, ensuring data is durably stored on at least two nodes and minimizing data loss if the primary fails. A cross-Region read replica (C) uses asynchronous replication, which can lose data during a failure, and options A and D describe unsupported or nonstandard configurations (RDS doesn't offer 'synchronous replication to three nodes' as a selectable feature, and a self-managed EC2 MySQL instance with a Lambda-triggered sync introduces unnecessary complexity and lag).",
+    "needsReview": false
+  },
+  {
+    "id": 183,
+    "domain": "high-performing",
+    "question": "A company is building a new dynamic ordering website. The company wants to minimize server maintenance and patching. The website must be highly available and must scale read and write capacity as quickly as possible to meet changes in user demand.\r\nWhich solution will meet these requirements?",
+    "options": {
+      "A": "Host static content in Amazon S3. Host dynamic content by using Amazon API Gateway and AWS Lambda. Use Amazon DynamoDB with on-demand capacity for the database. Configure Amazon CloudFront to deliver the website content.",
+      "B": "Host static content in Amazon S3. Host dynamic content by using Amazon API Gateway and AWS Lambda. Use Amazon Aurora with Aurora Auto Scaling for the database. Configure Amazon CloudFront to deliver the website content.",
+      "C": "Host all the website content on Amazon EC2 instances. Create an Auto Scaling group to scale the EC2 instances. Use an Application Load Balancer to distribute traffic. Use Amazon DynamoDB with provisioned write capacity for the database.",
+      "D": "Host all the website content on Amazon EC2 instances. Create an Auto Scaling group to scale the EC2 instances. Use an Application Load Balancer to distribute traffic. Use Amazon Aurora with Aurora Auto Scaling for the database."
+    },
+    "correctAnswer": [
+      "A"
+    ],
+    "explanation": "Hosting static content on S3, dynamic content on API Gateway plus Lambda, and using DynamoDB with on-demand capacity gives a fully serverless architecture that scales read/write capacity instantly with no server maintenance or patching, exactly matching the requirement. Using Aurora (B, D) or provisioned DynamoDB capacity (C) requires either managing database instances or manually adjusting capacity, which cannot scale as instantly or with as little operational overhead as DynamoDB on-demand behind a serverless compute layer.",
+    "needsReview": false
+  },
+  {
+    "id": 184,
+    "domain": "secure",
+    "question": "A company has an AWS account used for software engineering. The AWS account has access to the company's on-premises data center through a pair of AWS Direct Connect connections. All non-VPC traffic routes to the virtual private gateway.\r\nA development team recently created an AWS Lambda function through the console. The development team needs to allow the function to access a database that runs in a private subnet in the company's data center.\r\nWhich solution will meet these requirements?",
+    "options": {
+      "A": "Configure the Lambda function to run in the VPC with the appropriate security group.",
+      "B": "Set up a VPN connection from AWS to the data center. Route the traffic from the Lambda function through the VPN.",
+      "C": "Update the route tables in the VPC to allow the Lambda function to access the on-premises data center through Direct Connect.",
+      "D": "Create an Elastic IP address. Configure the Lambda function to send traffic through the Elastic IP address without an elastic network interface."
+    },
+    "correctAnswer": [
+      "A"
+    ],
+    "explanation": "By default, a Lambda function created through the console runs outside any VPC and cannot reach private, non-internet-routable resources; configuring the function to run inside the VPC (with an appropriate security group) lets it use the existing route to the virtual private gateway and Direct Connect connections to reach the on-premises database, just like any other VPC resource. Standing up a redundant VPN (B) is unnecessary when Direct Connect already exists and doesn't change where the Lambda function runs, editing route tables alone (C) has no effect because the Lambda function isn't attached to the VPC's network in the first place, and Elastic IPs are for internet-facing resources and are not how Lambda reaches private on-premises endpoints (D).",
+    "needsReview": false
+  },
+  {
+    "id": 185,
+    "domain": "secure",
+    "question": "A company runs an application using Amazon ECS. The application creates resized versions of an original image and then makes Amazon S3 API calls to store the resized images in Amazon S3.\r\nHow can a solutions architect ensure that the application has permission to access Amazon S3?",
+    "options": {
+      "A": "Update the S3 role in AWS IAM to allow read/write access from Amazon ECS, and then relaunch the container.",
+      "B": "Create an IAM role with S3 permissions, and then specify that role as the taskRoleArn in the task definition.",
+      "C": "Create a security group that allows access from Amazon ECS to Amazon S3, and update the launch configuration used by the ECS cluster.",
+      "D": "Create an IAM user with S3 permissions, and then relaunch the Amazon EC2 instances for the ECS cluster while logged in as this account."
+    },
+    "correctAnswer": [
+      "B"
+    ],
+    "explanation": "Creating an IAM role with the necessary S3 permissions and specifying it as the taskRoleArn in the ECS task definition grants the containerized application least-privilege access to make S3 API calls, following AWS's recommended per-task IAM permission model for ECS. Modifying a generic 'S3 role in IAM' (A) is not a real, task-scoped mechanism, using a security group (C) cannot grant IAM-level API permissions to call S3, and creating an IAM user and relaunching EC2 instances logged in as that user (D) is an outdated, insecure pattern that doesn't scope permissions to the specific task.",
+    "needsReview": false
+  },
+  {
     "id": 187,
     "domain": "resilient",
     "question": "A company is developing an ecommerce application that will consist of a load-balanced front end, a container-based application, and a relational database. A solutions architect needs to create a highly available solution that operates with as little manual intervention as possible.\r\nWhich solutions meet these requirements? (Choose two.)",
