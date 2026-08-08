@@ -1,0 +1,14 @@
+{
+  "totalSourceQuestions": 684,
+  "parsed": 457,
+  "needsReview": 221,
+  "badPdfParse": [
+    96,
+    125,
+    253,
+    423,
+    429,
+    477
+  ],
+  "flaggedNeedsReview": []
+}
