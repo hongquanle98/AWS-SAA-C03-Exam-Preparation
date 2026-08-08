@@ -317,5 +317,327 @@
     ],
     "explanation": "Amazon Aurora's fast database cloning uses copy-on-write storage to create a full, independent staging database in minutes without duplicating storage or impacting the production Aurora cluster's performance, eliminating both the recurring read load from mysqldump exports and the staging downtime. Continuing to populate staging via mysqldump exports (A, D) still causes the same recurring, multi-hour heavy-read latency and downtime the company wants eliminated, and repurposing the Multi-AZ standby for staging (C) is not supported for direct read/write access and would compromise failover protection.",
     "needsReview": false
+  },
+  "94": {
+    "correctAnswer": [
+      "C"
+    ],
+    "explanation": "An S3 event notification feeding an SQS queue, consumed by a Lambda function, is a fully serverless pipeline that scales automatically to match the unpredictable upload volume with zero servers to manage. Using EC2 instances to poll the queue (B) requires provisioning and scaling compute that will sit idle on quiet days, and both A and D route through Aurora, a relational database that adds unnecessary operational overhead for storing simple JSON output compared to DynamoDB.",
+    "needsReview": false
+  },
+  "95": {
+    "correctAnswer": [
+      "D"
+    ],
+    "explanation": "Read replicas offload read traffic from the primary instance immediately, and sizing them identically to the source ensures they can absorb the same read load without becoming a new bottleneck. RDS MySQL Multi-AZ standby instances (A, B) are not readable — they exist purely for failover — so neither serves read traffic, and undersizing the replicas (C) would just move the performance problem rather than fix it.",
+    "needsReview": false
+  },
+  "97": {
+    "correctAnswer": [
+      "D"
+    ],
+    "explanation": "Amazon FSx for Windows File Server is a fully managed, natively Multi-AZ Windows file system with built-in Active Directory integration, making it purpose-built for a SharePoint-style SMB workload. Amazon EFS (A) speaks NFS and is Linux-oriented, not a native fit for Windows/SharePoint shares, and mounting an S3 bucket as a Windows volume (C) is not a supported, reliable pattern; a Storage Gateway file gateway (B) adds an unnecessary on-premises-style caching layer for a fully cloud-hosted workload.",
+    "needsReview": false
+  },
+  "98": {
+    "correctAnswer": [
+      "C"
+    ],
+    "explanation": "If the SQS visibility timeout is shorter than the time Lambda takes to process and delete a message, the message becomes visible again and is delivered a second time, causing duplicate emails; setting the timeout above the function's total processing time (including any batch window) fixes this with a single configuration change. Long polling (A) only affects how SQS waits for new messages, not duplicate delivery, and switching to FIFO with deduplication (B) or manually deleting messages up front (D) both require redesigning the queue or the function instead of a simple setting change.",
+    "needsReview": false
+  },
+  "99": {
+    "correctAnswer": [
+      "D"
+    ],
+    "explanation": "Amazon FSx for Lustre is the only fully managed AWS service that natively speaks the Lustre protocol, so on-premises Lustre clients can connect to it directly. Amazon EFS (C) is an NFS file system and cannot be configured to \"support Lustre,\" and a Storage Gateway file gateway (A) or a self-managed Windows file share (B) only expose SMB/NFS shares, not the Lustre client protocol the gaming workload requires.",
+    "needsReview": false
+  },
+  "100": {
+    "correctAnswer": [
+      "C"
+    ],
+    "explanation": "A KMS customer managed key lets the EC2 role encrypt and decrypt certificates in near real time with full audit logging via CloudTrail, and storing the encrypted output in S3 gives multi-AZ durability and availability with no extra management. Storing on EBS (D) ties the data to a single Availability Zone, which does not meet the \"highly available storage\" requirement, and both the Secrets Manager option (A) and the custom Lambda cryptography library (B) add manual key or code maintenance that KMS avoids entirely.",
+    "needsReview": false
+  },
+  "101": {
+    "correctAnswer": [
+      "A"
+    ],
+    "explanation": "A NAT gateway in each Availability Zone's public subnet, referenced only by that AZ's private route table, gives every AZ independent, resilient outbound internet access without a cross-AZ dependency. NAT instances (B) require the company to patch, scale, and fail over EC2 instances themselves, which is far more operational overhead than a managed NAT gateway; a second internet gateway (C) and an egress-only internet gateway (D) are not valid mechanisms for giving an IPv4-only private subnet internet access.",
+    "needsReview": false
+  },
+  "102": {
+    "correctAnswer": [
+      "B",
+      "E"
+    ],
+    "explanation": "AWS DataSync is purpose-built for automated, scheduled transfer of NFS-based on-premises data into AWS: an agent is installed in the data center (B) and a location configuration is created for the on-premises SFTP/NFS source (E) so DataSync can handle the copy and verification automatically. Manually copying files with OS commands (D) is explicitly not automated, a secondary EBS volume (C) doesn't interact with EFS at all, and which Availability Zone the EC2 instance launches in (A) is irrelevant to automating the transfer.",
+    "needsReview": false
+  },
+  "103": {
+    "correctAnswer": [
+      "A"
+    ],
+    "explanation": "AWS Glue job bookmarks track which S3 objects (and, for some formats, which rows) have already been processed, so each scheduled run only picks up new data. Deleting processed data (B) is destructive and loses the source records, reducing worker count (C) only affects parallelism and does nothing to prevent reprocessing, and a FindMatches ML transform (D) is for record deduplication/matching, not incremental job tracking.",
+    "needsReview": false
+  },
+  "104": {
+    "correctAnswer": [
+      "A",
+      "C"
+    ],
+    "explanation": "AWS Shield Advanced provides dedicated, always-on DDoS mitigation and near-immediate detection/response for large-scale volumetric attacks, and putting Amazon CloudFront in front of both static and dynamic content absorbs and disperses the flood of requests across the AWS edge network before it ever reaches the origin. GuardDuty (B) is a detection service with no built-in automatic blocking action, an IP-based Lambda-to-NACL approach (D) reacts far too slowly against an attack from thousands of rotating IPs, and Spot Instances (E) can be reclaimed by AWS at any time, which is incompatible with a \"no downtime\" requirement during an attack.",
+    "needsReview": false
+  },
+  "105": {
+    "correctAnswer": [
+      "D"
+    ],
+    "explanation": "Because EventBridge invokes the Lambda function, permission must be granted via a resource-based (Lambda function) policy, not the function's execution role, and least privilege means scoping both the action to lambda:InvokeFunction and the principal to the specific service, events.amazonaws.com. Options A and B attach the permission to the wrong object (the execution role governs what the function can call, not who can invoke it), and option C uses an overly broad lambda:* action, violating least privilege.",
+    "needsReview": false
+  },
+  "106": {
+    "correctAnswer": [
+      "D"
+    ],
+    "explanation": "SSE-KMS logs every key usage event to AWS CloudTrail for auditing, and enabling automatic annual key rotation satisfies the yearly rotation requirement without any manual process, making it the most operationally efficient option. SSE-S3 (B) uses S3-owned keys with no per-key usage logging or customer-controlled rotation, SSE-C (A) requires the customer to manage and supply keys on every request, and manual KMS rotation (C) requires someone to remember and perform the rotation every year.",
+    "needsReview": false
+  },
+  "107": {
+    "correctAnswer": [
+      "D"
+    ],
+    "explanation": "Amazon API Gateway can accept the incoming location data points over a REST API and hand them to Amazon Kinesis Data Analytics for continuous, real-time processing that feeds the company's existing analytics platform, matching both the REST API and analytics-platform requirements. Athena with S3 (A) and QuickSight with Redshift (C) are batch/BI query tools with no REST API ingestion path, and plain API Gateway with Lambda (B) has no built-in connection to a streaming analytics platform.",
+    "needsReview": false
+  },
+  "108": {
+    "correctAnswer": [
+      "D"
+    ],
+    "explanation": "The standard AWS fan-out pattern publishes one event to an SNS topic, which fans out to multiple SQS queues so that each downstream target system can be updated independently and reliably by its own Lambda function. Option C inverts this pattern (a single SQS queue cannot fan out to multiple SNS topics in a meaningful way), and options A and B send the event to only one SQS queue, which does not support notifying \"multiple target systems\" without extra custom logic.",
+    "needsReview": false
+  },
+  "109": {
+    "correctAnswer": [
+      "D"
+    ],
+    "explanation": "A legal hold under S3 Object Lock has no fixed expiration and stays in force \"until the company decides to modify the objects,\" and granting only specific users the s3:PutObjectLegalHold permission is what lets just those users remove the hold and then delete the object. A fixed 100-year governance-mode retention period (B) is not truly indefinite/nonspecific and describes a duration rather than an on-demand release, and Glacier Vault Lock (A) and CloudTrail-based detection with manual restores (C) don't natively provide fine-grained, user-scoped delete permission control.",
+    "needsReview": false
+  },
+  "110": {
+    "correctAnswer": [
+      "C",
+      "D"
+    ],
+    "explanation": "Uploading directly from the browser to S3 via a presigned URL removes the web server entirely from the upload data path, which is what actually reduces coupling and eliminates the server as an upload bottleneck; an S3 event notification then triggers a Lambda function to resize the image asynchronously, decoupling resizing from the upload request. Having the web server itself still upload the original image (B) keeps the server in the critical path and does not reduce coupling, S3 Glacier (A) is unsuitable for actively served images, and a scheduled EventBridge rule (E) introduces unnecessary delay instead of processing images as they arrive.",
+    "needsReview": false
+  },
+  "111": {
+    "correctAnswer": [
+      "D"
+    ],
+    "explanation": "Amazon MQ with active/standby brokers removes the operational burden of managing ActiveMQ failover, an Auto Scaling group keeps the consumer tier elastic and self-healing across Availability Zones, and Amazon RDS for MySQL Multi-AZ gives the database automatic, managed failover — together this is the highest-availability option with the least operational work. Self-managed EC2-hosted MySQL and manually added broker/consumer instances (A, B, C) all require the company to build and maintain their own replication, health checks, and failover logic instead of relying on managed services.",
+    "needsReview": false
+  },
+  "112": {
+    "correctAnswer": [
+      "A"
+    ],
+    "explanation": "Because the application is already containerized, running it on Fargate behind an ECS Service Auto Scaling policy and an ALB requires essentially no code changes and no server management, directly meeting the \"minimum code changes, minimum development effort\" requirement. Rehosting on plain EC2 instances (B) still requires managing servers, rewriting as Lambda functions (C) requires significant code changes, and an HPC cluster (D) is designed for tightly coupled scientific computing, not a web request-serving container workload.",
+    "needsReview": false
+  },
+  "113": {
+    "correctAnswer": [
+      "D"
+    ],
+    "explanation": "Because the transformation job must \"continue to run\" — meaning the existing custom application, not a rewritten one — the Snowball Edge Storage Optimized device with onboard EC2 compute lets the company run that same application directly on the device while offline, then stand up a new EC2 instance in AWS to keep running it after import, all without consuming any network bandwidth. Rewriting the job in AWS Glue (A, C) means re-implementing the transformation logic instead of reusing the existing application, and DataSync (A) still relies on the data center's network, which the company has stated is unavailable.",
+    "needsReview": false
+  },
+  "114": {
+    "correctAnswer": [
+      "C"
+    ],
+    "explanation": "Moving photo storage to S3 and image processing to Lambda removes the single EC2 instance as a scaling bottleneck, letting both storage and compute scale automatically and independently to match unpredictable, time-varying concurrent usage, while DynamoDB continues to handle metadata as it already does. Adding more fixed EC2 instances with Provisioned IOPS EBS volumes (D) does not scale elastically with demand, and Kinesis Data Firehose (B) is a streaming delivery service, not an image-processing or general storage solution.",
+    "needsReview": false
+  },
+  "115": {
+    "correctAnswer": [
+      "C"
+    ],
+    "explanation": "Moving the EC2 instances to private subnets and adding a gateway VPC endpoint for S3 keeps all S3 traffic on the AWS private network instead of traversing the public internet, directly meeting the new requirement. Restricting the security group to the S3 prefix list (B) still routes traffic out through the internet gateway, a NAT gateway (A) still sends traffic out to the internet (just via a NAT device first), and setting up Direct Connect (D) is a costly, unnecessary solution for traffic that never needs to leave AWS in the first place.",
+    "needsReview": false
+  },
+  "116": {
+    "correctAnswer": [
+      "A",
+      "D"
+    ],
+    "explanation": "Since the site has no dynamic content and only changes a few times a year, hosting it as a static website in an S3 bucket eliminates all patching and server maintenance, and putting CloudFront in front of it adds HTTPS, global caching for scalability, and an extra security layer. Running the site on EC2 behind an ALB (E) or writing a Lambda function to serve content (C) both reintroduce compute and maintenance overhead that a static site doesn't need, and a WAF web ACL by itself (B) doesn't provide HTTPS termination or hosting.",
+    "needsReview": false
+  },
+  "117": {
+    "correctAnswer": [
+      "A"
+    ],
+    "explanation": "CloudWatch Logs subscription filters can stream a log group directly to Amazon OpenSearch Service as a native, built-in destination, requiring no custom code or additional infrastructure to achieve near-real-time delivery. Writing a custom Lambda function (B) or standing up a Kinesis Data Firehose delivery stream (C) or Kinesis Data Streams plus an on-instance agent (D) all add infrastructure and code that the native subscription filter makes unnecessary.",
+    "needsReview": false
+  },
+  "118": {
+    "correctAnswer": [
+      "D"
+    ],
+    "explanation": "Amazon S3 scales to virtually unlimited capacity for 900 TB of text documents, handles spikes in demand automatically, and is priced far lower per GB than block or file storage, making it the most cost-effective option. Amazon EBS (A) is single-AZ block storage tied to an instance and doesn't fit a multi-instance, multi-AZ read pattern at this scale, Amazon EFS (B) costs substantially more per GB than S3 for this volume, and OpenSearch Service (C) is a search/analytics engine, not a cost-effective bulk document store.",
+    "needsReview": false
+  },
+  "119": {
+    "correctAnswer": [
+      "B"
+    ],
+    "explanation": "AWS Firewall Manager centrally creates and manages AWS WAF rules across multiple AWS accounts and Regions from one place, which is exactly what \"multiple accounts\" and \"LEAST amount of administrative effort\" call for. Configuring WAF web ACLs separately in each Region (A) requires repeating the setup and maintaining it independently per account, and AWS Shield (C, D) protects against DDoS attacks, not application-layer attacks like SQL injection and cross-site scripting.",
+    "needsReview": false
+  },
+  "120": {
+    "correctAnswer": [
+      "B"
+    ],
+    "explanation": "AWS Global Accelerator supports Network Load Balancers as endpoints and provides static anycast IP addresses with health-based routing across Regions, which is required here because the workload is a self-managed DNS service that depends on raw TCP/UDP rather than HTTP(S). CloudFront (A, C) and an ALB migration (D) only handle HTTP(S) traffic and cannot proxy a DNS service's TCP/UDP traffic, and assigning Elastic IPs directly to six instances (C) abandons the load balancers and loses their health checking and failover.",
+    "needsReview": false
+  },
+  "121": {
+    "correctAnswer": [
+      "A"
+    ],
+    "explanation": "Because RDS encryption cannot be enabled on an existing unencrypted instance, the standard approach is to take (or use) a snapshot, create an encrypted copy of it, and restore a new encrypted DB instance from that copy to replace the original; all future automatic snapshots of the new instance will then also be encrypted. Copying snapshots into an EBS volume (B) or an encrypted S3 bucket (D) does not produce a usable encrypted RDS instance, and enabling encryption directly on the running instance (C) is not a supported RDS operation.",
+    "needsReview": false
+  },
+  "122": {
+    "correctAnswer": [
+      "B"
+    ],
+    "explanation": "AWS KMS is a fully managed key management service that developers can call directly to generate, use, and rotate encryption keys without building or operating their own key infrastructure, minimizing operational burden. MFA (A) and IAM access scoping (D) are complementary security controls but don't provide key management functionality themselves, and ACM (C) issues and manages TLS/SSL certificates, not general-purpose application encryption keys.",
+    "needsReview": false
+  },
+  "123": {
+    "correctAnswer": [
+      "D"
+    ],
+    "explanation": "Importing the certificate into ACM and terminating SSL/TLS at an Application Load Balancer offloads all encryption and decryption work from the EC2 instances onto the managed, horizontally scaled ALB layer, directly relieving the compute bottleneck. Creating a new ACM certificate instead of importing the existing one (A) still leaves termination on the instances, an S3 bucket cannot serve as an SSL termination point (B), and adding a single proxy EC2 instance (C) just relocates the same bottleneck to one unscaled server.",
+    "needsReview": false
+  },
+  "124": {
+    "correctAnswer": [
+      "A"
+    ],
+    "explanation": "A stateless, interruption-tolerant batch job that can restart at any time is the textbook use case for EC2 Spot Instances, which cost significantly less than On-Demand or Reserved Instances for exactly this kind of flexible, fault-tolerant workload. Reserved Instances (B) commit to steady long-term usage that doesn't match a \"highly dynamic\" job, On-Demand (C) costs more than Spot for no added benefit here, and rewriting the job for Lambda (D) is unnecessary extra development effort when EC2 Spot already satisfies the requirements.",
+    "needsReview": false
+  },
+  "126": {
+    "correctAnswer": [
+      "B"
+    ],
+    "explanation": "A lifecycle policy that keeps data in S3 Standard for the first 2 years (satisfying \"highly available and immediately retrievable\") and then transitions it to S3 Glacier Deep Archive for the remaining long-term retention (satisfying the 25-year, lowest-cost requirement) precisely matches the two-phase access pattern described. Archiving immediately (A) fails the 2-year high-availability requirement, S3 Intelligent-Tiering's archive option (C) doesn't guarantee the recent data stays instantly retrievable on the company's schedule, and routing through One Zone-IA first (D) adds unnecessary cost and reduced durability for no benefit.",
+    "needsReview": false
+  },
+  "127": {
+    "correctAnswer": [
+      "A"
+    ],
+    "explanation": "Amazon EBS Provisioned IOPS SSD volumes are AWS's standard offering for maximum, consistent block-storage performance while still being durable and persistent, Amazon S3 is designed for large-scale durable object storage, and S3 Glacier is the lowest-cost tier for archival data that is no longer in active use — matching all three tiers described. This question is genuinely disputed in the AWS certification community: EC2 instance store (C, D) can technically deliver even higher raw local I/O, but it is ephemeral and loses all data on stop/terminate, which conflicts with a company relying on it as durable \"storage\" for a production workload, so EBS is treated as the more defensible answer here.",
+    "needsReview": true
+  },
+  "128": {
+    "correctAnswer": [
+      "B"
+    ],
+    "explanation": "Because the containers are stateless and can tolerate interruption, Spot Instances minimize compute cost, and running them in an EKS managed node group offloads node provisioning, patching, and lifecycle management to AWS, minimizing operational overhead as well. Using Spot Instances in a plain EC2 Auto Scaling group (A) still requires the company to manage the Kubernetes-equivalent orchestration layer itself, and both On-Demand options (C, D) cost more without adding any benefit for an interruption-tolerant workload.",
+    "needsReview": false
+  },
+  "129": {
+    "correctAnswer": [
+      "A",
+      "E"
+    ],
+    "explanation": "Migrating the PostgreSQL database to Amazon Aurora removes the operational burden of patching and capacity-planning a self-managed database, and moving the containerized application to AWS Fargate with ECS removes the need to provision or scale any underlying EC2 hosts, which is exactly the \"operational overhead of maintaining infrastructure and capacity planning\" the company wants to eliminate. Simply rehosting on EC2 instances (B) still requires managing servers, a CloudFront distribution (C) addresses content delivery latency rather than infrastructure/capacity-planning overhead, and adding ElastiCache (D) improves database read performance but doesn't reduce the underlying infrastructure management burden.",
+    "needsReview": false
+  },
+  "130": {
+    "correctAnswer": [
+      "B"
+    ],
+    "explanation": "A target tracking scaling policy lets the Auto Scaling group automatically add or remove instances to hold a chosen metric — here, CPU utilization — at a specific target value (40%), which is precisely the described requirement. A simple scaling policy (A) reacts to individual CloudWatch alarm breaches without continuously tracking a target value, a custom Lambda function (C) reinvents functionality Auto Scaling already provides, and scheduled scaling (D) only handles predictable time-based patterns, not maintaining a continuous target.",
+    "needsReview": false
+  },
+  "131": {
+    "correctAnswer": [
+      "D"
+    ],
+    "explanation": "An origin access identity (or origin access control) assigned to the CloudFront distribution, combined with an S3 bucket policy that grants read access only to that identity, is the standard mechanism for ensuring files can only be reached through CloudFront and never via a direct S3 URL. Per-bucket custom policies (A) and an IAM user assigned to CloudFront (B) are not how CloudFront-to-S3 access restriction is implemented, and referencing the distribution ID directly as a bucket policy Principal (C) is not a valid or supported bucket policy construct.",
+    "needsReview": false
+  },
+  "132": {
+    "correctAnswer": [
+      "A"
+    ],
+    "explanation": "Serving the downloadable reports from an S3 bucket behind a CloudFront distribution caches the content at edge locations worldwide, giving the fastest response times globally while requiring no servers to provision, patch, or scale — the most cost-effective, lowest-overhead combination for static downloadable content. Lambda and DynamoDB (B) and an ALB with EC2 Auto Scaling (C) both introduce compute infrastructure that isn't needed to serve static files, and Route 53 with internal ALBs (D) doesn't provide edge caching or global performance benefits at all.",
+    "needsReview": false
+  },
+  "133": {
+    "correctAnswer": [
+      "C"
+    ],
+    "explanation": "Amazon RDS Custom for Oracle is the only managed RDS option that preserves shell-level access to the underlying operating system while still automating most database administration, and a cross-Region read replica gives low-operational-overhead disaster recovery. Standard Amazon RDS for Oracle (B, D) does not expose OS-level access at all, and self-managing the database on a plain EC2 instance (A) requires the company to build and operate its own replication for DR, adding far more operational overhead.",
+    "needsReview": false
+  },
+  "134": {
+    "correctAnswer": [
+      "A"
+    ],
+    "explanation": "Using a new S3 bucket with Cross-Region Replication and SSE-KMS multi-Region keys keeps encrypted objects properly replicated across Regions with minimal configuration, and Amazon Athena provides serverless, SQL-based analysis directly over S3 data with no infrastructure to manage, matching the \"serverless\" and \"LEAST operational overhead\" requirements. Amazon RDS (B, D) is not serverless and requires loading data out of S3 into a managed database instance, and using S3-managed keys (SSE-S3) instead of KMS multi-Region keys (C, D) does not integrate as cleanly with Cross-Region Replication's key-based re-encryption needs.",
+    "needsReview": false
+  },
+  "135": {
+    "correctAnswer": [
+      "D"
+    ],
+    "explanation": "Having the provider create a VPC endpoint (endpoint service) for the target service and connecting via AWS PrivateLink keeps traffic entirely on the AWS private network, restricted to that single service, and always initiated from the company's VPC — exactly matching the security team's requirements. VPC peering (A) opens broader network-level reachability between the two VPCs rather than restricting access to one specific service, and routing through a NAT gateway (C) sends traffic out to the public internet, which fails the \"private connectivity\" requirement entirely.",
+    "needsReview": false
+  },
+  "136": {
+    "correctAnswer": [
+      "A",
+      "C"
+    ],
+    "explanation": "An AWS DMS replication server performs the actual data movement, and configuring it with an ongoing (continuous replication / CDC) task keeps the target Aurora PostgreSQL database synchronized with the still-online, still-accessible on-premises source until cutover. Because the source and target are both PostgreSQL, no schema conversion is required, so the AWS Schema Conversion Tool (D) is unnecessary; a plain database backup (B) is a one-time static copy that would immediately go stale, and an EventBridge monitoring rule (E) observes synchronization but doesn't perform it.",
+    "needsReview": false
+  },
+  "137": {
+    "correctAnswer": [
+      "B"
+    ],
+    "explanation": "Configuring each account's root user email as a distribution list reaching a small group of administrators ensures a single missed inbox can no longer cause a missed notification, and setting AWS account alternate contacts (billing, operations, security) in Organizations gives AWS additional, role-specific contacts to notify, limiting visibility to administrators as required. Forwarding root emails organization-wide (A) violates the \"limited to account administrators\" requirement, routing everything through one single administrator (C) recreates the same single-point-of-failure problem, and sharing one root email address across all accounts (D) breaks the security best practice of a unique root user per account.",
+    "needsReview": false
+  },
+  "138": {
+    "correctAnswer": [
+      "B"
+    ],
+    "explanation": "Replacing the self-managed ActiveMQ-style queue with Amazon MQ active/standby brokers, adding a Multi-AZ Auto Scaling group for the consumer application, and moving the database to Multi-AZ Amazon RDS for PostgreSQL replaces every self-managed, single-AZ component with a managed, highly available equivalent, maximizing availability while minimizing operational work. Options C and D keep the queue and/or database self-managed on EC2 instances in Auto Scaling groups, which still requires the company to build and operate its own clustering and failover logic instead of using a managed service.",
+    "needsReview": false
+  },
+  "139": {
+    "correctAnswer": [
+      "D"
+    ],
+    "explanation": "S3 replication automatically copies new files into the analysis bucket without any custom copy code, and because plain S3 event notifications can only target SNS, SQS, Lambda, or EventBridge — not SageMaker Pipelines directly — routing the ObjectCreated event through EventBridge lets a single rule fan out to both the pattern-matching Lambda function and the SageMaker Pipelines pipeline. Options A and C attempt to target SageMaker Pipelines directly from an S3 event notification, which is not a supported destination, and a custom Lambda copy function (A, B) reintroduces the manual-style logic the team is trying to eliminate.",
+    "needsReview": false
+  },
+  "140": {
+    "correctAnswer": [
+      "A",
+      "C"
+    ],
+    "explanation": "Spot Instances are the most cost-effective choice for the sporadic, interruption-tolerant data ingestion layer, and because the front end and API layer run on Fargate and Lambda (not EC2), only a Compute Savings Plan — which applies across EC2, Fargate, and Lambda usage — can provide a committed-use discount for that predictable, steady utilization. On-Demand Instances (B) cost more than Spot for an interruptible workload, and EC2 Reserved Instances or an EC2 Instance Savings Plan (D, E) do not apply to Fargate or Lambda usage at all, so they can't discount the front end or API layer.",
+    "needsReview": false
   }
 }
