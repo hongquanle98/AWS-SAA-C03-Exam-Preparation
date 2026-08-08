@@ -28,26 +28,29 @@ A Node.js script, `scripts/build-questions.mjs`, run manually (`node scripts/bui
 
 Steps:
 
-1. Extract PDF text with `pdftotext -layout` and split on `Question #N` markers to get, per question: question text and the 4 answer options (A–D).
-2. Parse `AWS SAA-03 Solution.txt`, splitting on `-----` separator blocks, to get the correct answer and the explanation for each numbered question.
-3. Join both sources by question number N. Validate each merged record has exactly 4 options and a correct answer that matches one of the 4 options. Any record that fails validation is printed to the console for manual review — never silently dropped or guessed.
-4. Auto-assign a `domain` field, one of the 4 official SAA-C03 exam domains, via keyword heuristics against the question + explanation text:
+1. Extract PDF text with `pdftotext` and split on `Question #N` markers to get, per question: question text and its answer options. About 12.5% of questions are "(Choose two)" / "(Choose three)" questions with 5 or 6 options (A–E/A–F) instead of the usual 4 (A–D); the number of options is derived from that phrasing.
+2. Parse `AWS SAA-03 Solution.txt`, splitting on `-----` separator blocks, to get the correct answer(s) and the explanation for each numbered question.
+3. Join both sources by question number N, matching the correct option(s) by looking for each option's text as a substring of the answer text (preferring a short, isolated "answer" paragraph when one is identifiable, falling back to the whole block otherwise). A record is only accepted automatically when exactly as many options match as the question's "(Choose N)" phrasing implies. Anything else — no matching txt block, no confident match, or a PDF block missing option text — is written to a review worklist instead of being dropped or guessed.
+4. Resolve the review worklist by hand (AWS-knowledge-based curation, following this project's existing convention of fixing/flagging disputed answers by commit — see `AWS SAA-03 Solution.txt`'s git history). Genuinely uncertain cases still get a best-effort answer, marked with a `needsReview: true` flag rather than being excluded, so no confidently-wrong answer is presented as certain but no question is lost either.
+5. Auto-assign a `domain` field, one of the 4 official SAA-C03 exam domains, via keyword heuristics against the question + explanation text:
    - `secure` (Secure Architectures) — e.g. encryption, IAM, KMS, security groups
    - `resilient` (Resilient Architectures) — e.g. Auto Scaling, Multi-AZ, backup, failover
    - `high-performing` (High-Performing Architectures) — e.g. latency, caching, read replicas, throughput
    - `cost-optimized` (Cost-Optimized Architectures) — e.g. cost, Reserved Instances, Savings Plans, storage tiering
    This is a best-effort heuristic tag for stats/filtering, not a certified classification — some edge-case mistagging is acceptable.
-5. Emit `src/data/questions.json`, an array of:
+6. Emit `src/data/questions.json`, an array of:
    ```json
    {
      "id": 1,
      "domain": "resilient",
      "question": "...",
      "options": { "A": "...", "B": "...", "C": "...", "D": "..." },
-     "correctAnswer": "A",
-     "explanation": "..."
+     "correctAnswer": ["A"],
+     "explanation": "...",
+     "needsReview": false
    }
    ```
+   `correctAnswer` is always an array (length 1 for ordinary questions, 2 or 3 for "Choose two/three" questions) so scoring logic has a single code path regardless of question type.
 
 ## Features / screens
 
@@ -61,7 +64,7 @@ Steps:
 
 ## localStorage schema
 
-All keys prefixed `saa_`; each record includes a `_v: 1` field to allow future migrations.
+All keys prefixed `saa_`.
 
 - **`saa_settings`**: `{ theme: "light" | "dark", lastName: string }`
 - **`saa_bookmarks`**: array of question ids, e.g. `[12, 45, 201]`
@@ -80,9 +83,10 @@ All keys prefixed `saa_`; each record includes a `_v: 1` field to allow future m
     "config": { "numQuestions": 65, "timeLimitMin": 130, "domainFilter": null },
     "score": { "correct": 50, "total": 65, "percent": 76.9 },
     "domainBreakdown": { "secure": { "correct": 10, "total": 15 }, "...": {} },
-    "answers": [ { "questionId": 12, "chosen": "B", "correct": false } ]
+    "answers": [ { "questionId": 12, "chosen": ["B"], "correct": false } ]
   }
   ```
+  `chosen` is always an array, matching `correctAnswer`'s shape in `questions.json`, so a multi-answer question's selection compares as a set rather than a single value.
 
 Every completed attempt (exam or practice) updates both `saa_question_stats` and `saa_exam_history` so the "wrong/unattempted" pool and the history charts stay consistent.
 
