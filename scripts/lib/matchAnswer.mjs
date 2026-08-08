@@ -9,7 +9,7 @@ export function normalizeText(text) {
 export function findAnswerParagraph(paragraphs) {
   for (let i = 1; i < Math.min(paragraphs.length, 4); i++) {
     const p = paragraphs[i];
-    if (p.length < 300 && !p.trim().endsWith("?") && /^[A-F]\./.test(p)) return p;
+    if (p.length < 300 && !p.trim().endsWith("?")) return p;
   }
   return null;
 }
