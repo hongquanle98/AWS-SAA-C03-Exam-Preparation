@@ -1,1 +1,321 @@
-{}
+{
+  "11": {
+    "correctAnswer": [
+      "A"
+    ],
+    "explanation": "Secrets Manager natively supports automatic rotation for Aurora/RDS credentials via a managed rotation Lambda, eliminating the plaintext credential file and its manual upkeep. Parameter Store (B) has no built-in rotation workflow for database credentials, and moving the credential file to S3 (C) or an encrypted EBS volume (D) still leaves a long-lived static secret that must be manually managed and rotated.",
+    "needsReview": false
+  },
+  "27": {
+    "correctAnswer": [
+      "A"
+    ],
+    "explanation": "CloudWatch's native dashboard sharing feature lets an external email address view a specific dashboard via a link, with its own password, without provisioning any IAM identity — satisfying both \"no AWS account\" and least privilege. Creating an IAM user (B, C) hands out a login and a managed policy with broader access than viewing one dashboard, and a bastion server with cached credentials (D) is far more permissive and operationally heavy for this need.",
+    "needsReview": false
+  },
+  "51": {
+    "correctAnswer": [
+      "B",
+      "D"
+    ],
+    "explanation": "A scheduled EventBridge rule invoking a Lambda function (D) can query the REST API each morning, and Amazon SES natively supports composing formatted HTML email and sending it to several recipients at once (B). Kinesis Data Firehose (A) and an AWS Glue job (C) are heavyweight ETL tools not suited to a simple scheduled REST pull, and an S3 event triggering SNS (E) can't render an HTML report or query an API on a schedule.",
+    "needsReview": false
+  },
+  "52": {
+    "correctAnswer": [
+      "C"
+    ],
+    "explanation": "Output files ranging from tens of GB to hundreds of TB need a POSIX file system that grows automatically without capacity planning; Amazon EFS scales elastically and pairs with a Multi-AZ EC2 Auto Scaling group for high availability. EBS-backed options (B, D) are fixed-size, single-AZ volumes, and S3 (A) is object storage rather than the \"standard file system structure\" the company requires.",
+    "needsReview": false
+  },
+  "53": {
+    "correctAnswer": [
+      "C"
+    ],
+    "explanation": "S3 Object Lock in compliance mode is the only setting that prevents deletion by every principal, including the root user, for the entire lock duration, and a lifecycle rule that transitions to Glacier Deep Archive after 1 year satisfies the archival and durability requirements cost-effectively. Governance mode (D) can still be overridden by users granted special bypass permissions, so it does not meet the \"no one, including root\" requirement.",
+    "needsReview": false
+  },
+  "54": {
+    "correctAnswer": [
+      "C"
+    ],
+    "explanation": "FSx for Windows File Server natively speaks SMB and integrates with Active Directory/NTFS ACLs, so migrating to it preserves exactly how users currently access the Windows file shares, and a Multi-AZ deployment provides automatic failover and durability. Amazon EFS (D) is a Linux-native NFS service without native SMB support, which would break existing Windows access patterns.",
+    "needsReview": false
+  },
+  "55": {
+    "correctAnswer": [
+      "C"
+    ],
+    "explanation": "Security groups are stateful and default-deny, so explicitly allowing inbound traffic on the DB security group only from the private-subnet EC2 security group achieves the required access restriction with a simple, native construct. Security groups cannot express explicit deny rules (B), and route tables (A) or VPC peering connections (D) control routing, not instance-to-instance access control within the same VPC.",
+    "needsReview": false
+  },
+  "56": {
+    "correctAnswer": [
+      "C"
+    ],
+    "explanation": "A Regional API Gateway endpoint's ACM certificate must be requested/imported in the same Region as the API (unlike edge-optimized endpoints, which require us-east-1), then attached to the endpoint with Route 53 pointing to it via an alias. Option D incorrectly places the certificate in us-east-1 for a Regional endpoint, and stage variables (A) cannot rewrite the endpoint's TLS domain or certificate.",
+    "needsReview": false
+  },
+  "57": {
+    "correctAnswer": [
+      "B"
+    ],
+    "explanation": "Amazon Rekognition ships a pre-trained content moderation API that flags inappropriate image content with confidence scores out of the box, requiring no custom model training, which minimizes development effort. Amazon Comprehend (A) analyzes text rather than images, and building custom models on SageMaker (C) or deploying a custom model on Fargate (D) both require substantially more development work.",
+    "needsReview": false
+  },
+  "58": {
+    "correctAnswer": [
+      "C"
+    ],
+    "explanation": "AWS Fargate is a serverless compute engine for ECS that removes all EC2 provisioning, patching, and capacity management, letting the company focus purely on the application. Options A, B, and D all still require the company to provision and manage underlying EC2 instances as the container hosts.",
+    "needsReview": false
+  },
+  "59": {
+    "correctAnswer": [
+      "D"
+    ],
+    "explanation": "Kinesis Data Streams ingests high-throughput clickstream data in real time, and Kinesis Data Firehose reliably delivers that stream into an S3 data lake for Amazon Redshift to load and analyze — a fully managed, purpose-built pipeline for this scale and volume. Data Pipeline plus EMR (A) and custom EC2-based ingestion (B, C) require substantially more operational effort to build and scale to 30 TB/day.",
+    "needsReview": false
+  },
+  "60": {
+    "correctAnswer": [
+      "C"
+    ],
+    "explanation": "An ALB listener rule with a \"redirect to HTTPS\" action is the built-in mechanism for enforcing HTTPS at the load balancer for all incoming requests. Network ACLs (A) cannot perform protocol-aware redirects, client-side URL rewriting (B) does not stop plaintext HTTP requests from reaching the origin, and a Network Load Balancer (D) operates at Layer 4 and cannot perform HTTP-level redirects.",
+    "needsReview": false
+  },
+  "61": {
+    "correctAnswer": [
+      "C"
+    ],
+    "explanation": "AWS Secrets Manager has built-in, native automatic rotation for RDS database credentials using an AWS-managed rotation Lambda function, so no custom rotation code is required — the least operational overhead. Systems Manager Parameter Store (D) requires the customer to build and schedule their own rotation Lambda, and storing credentials in instance metadata or an S3 config file (A, B) provides no rotation mechanism at all.",
+    "needsReview": false
+  },
+  "62": {
+    "correctAnswer": [
+      "D"
+    ],
+    "explanation": "Because the certificate is issued by an external CA, it must be imported into ACM, and ACM's automatic managed renewal only applies to certificates that ACM itself issues — an imported certificate must be monitored and manually re-imported/rotated before it expires. Options that rely on ACM's managed renewal for a certificate that originates outside ACM (B) misapply that feature, and having ACM issue the certificate itself (A, C) contradicts the requirement that it be issued by an external CA.",
+    "needsReview": false
+  },
+  "63": {
+    "correctAnswer": [
+      "A"
+    ],
+    "explanation": "Triggering a Lambda function from an S3 PUT event is a fully serverless, pay-per-use pattern that scales automatically with the number of uploads and requires no idle compute capacity, making it the most cost-effective option as demand from 700,000 users grows. DynamoDB (B) is not designed for storing large binary files, and running EC2/Elastic Beanstalk with EBS or EFS (C, D) means paying for always-on compute even when conversion volume is low.",
+    "needsReview": false
+  },
+  "64": {
+    "correctAnswer": [
+      "D"
+    ],
+    "explanation": "Amazon FSx File Gateway caches a fully managed FSx for Windows File Server share on-premises, giving local, low-latency SMB access while cloud workloads use FSx for Windows File Server directly — preserving existing file access patterns on both sides with minimal operational overhead. S3 File Gateway (B, C) presents an S3-object-backed file share rather than a true Windows file system with the same access semantics, which would change how the application interacts with the data.",
+    "needsReview": false
+  },
+  "65": {
+    "correctAnswer": [
+      "C"
+    ],
+    "explanation": "Amazon Textract extracts text via OCR from scanned documents including PDFs and JPEGs, and Amazon Comprehend Medical is purpose-built to detect PHI entities in that extracted text — both fully managed services requiring no model training or custom code. Building a custom model on SageMaker (B) requires substantially more development effort, and Amazon Rekognition (D) is designed for image and label detection rather than accurate text extraction from documents.",
+    "needsReview": false
+  },
+  "66": {
+    "correctAnswer": [
+      "C"
+    ],
+    "explanation": "Because \"immediate accessibility is always required,\" S3 Standard-IA (millisecond retrieval) is the appropriate tier after the 30-day frequent-access window rather than S3 Glacier (A), which imposes a retrieval delay. One Zone-IA (B) sacrifices multi-AZ resiliency for data described as \"not easy to reproduce,\" and transitioning to Glacier after 4 years (D) is pointless since the files are deleted at that same point in the other, correct options.",
+    "needsReview": false
+  },
+  "67": {
+    "correctAnswer": [
+      "D"
+    ],
+    "explanation": "Occasional duplicates with no duplicate messages in the queue indicate the visibility timeout is expiring before a consumer finishes processing and deleting the message, causing another consumer to receive and reprocess the same message; increasing the visibility timeout via ChangeMessageVisibility fixes this race condition. The other options address queue creation, permissions, or polling wait time, none of which prevent a message from being redelivered before processing completes.",
+    "needsReview": false
+  },
+  "68": {
+    "correctAnswer": [
+      "A"
+    ],
+    "explanation": "Direct Connect provides a dedicated connection with consistent low latency, and backing it with a VPN (which is far cheaper than a second Direct Connect circuit) gives failover connectivity, albeit slower, exactly matching the stated cost and latency trade-off. Two VPN tunnels alone (B) cannot guarantee consistent low latency since VPN traffic traverses the public internet, and dual Direct Connect circuits (C) cost significantly more than the company wants to spend.",
+    "needsReview": false
+  },
+  "69": {
+    "correctAnswer": [
+      "B"
+    ],
+    "explanation": "Spreading the Auto Scaling group across multiple Availability Zones together with an Aurora Multi-AZ deployment provides automatic failover with minimal data loss, and an RDS Proxy reduces application-visible downtime and connection errors during failover — all managed AWS features requiring the least operational effort. Cross-Region failover with manual snapshot recovery or S3-based writes (A, C, D) introduces far more downtime, data-loss risk, or custom engineering effort.",
+    "needsReview": false
+  },
+  "70": {
+    "correctAnswer": [
+      "C"
+    ],
+    "explanation": "Network Load Balancers operate at Layer 4 and cannot inspect HTTP status codes, so they cannot detect application-level errors; replacing it with an Application Load Balancer enables HTTP health checks against the app's URL, and its Auto Scaling integration automatically replaces unhealthy targets with no custom scripting. NLB HTTP health checks (A) are not a capability that solves this problem, and cron jobs or CloudWatch alarms watching NLB-specific metrics (B, D) still require custom logic or don't detect HTTP-level errors directly.",
+    "needsReview": false
+  },
+  "71": {
+    "correctAnswer": [
+      "B"
+    ],
+    "explanation": "DynamoDB point-in-time recovery provides continuous backups that can restore a table to any second within the retention window, comfortably meeting a 15-minute RPO, and a PITR restore typically completes well within a 1-hour RTO. DynamoDB global tables (A) protect against regional outages, not logical data corruption, and Amazon EBS snapshots (D) do not apply to DynamoDB tables at all.",
+    "needsReview": false
+  },
+  "72": {
+    "correctAnswer": [
+      "D"
+    ],
+    "explanation": "An S3 gateway VPC endpoint routes S3 traffic privately over the AWS network backbone at no additional data-transfer charge, eliminating the fees incurred when traffic exits through a NAT gateway or the public internet. A NAT gateway (B) charges per-GB of data processed even though it can reach S3, and routing through an internet gateway (C) or API Gateway (A) does not reduce, and can increase, transfer costs for same-Region S3 access.",
+    "needsReview": false
+  },
+  "73": {
+    "correctAnswer": [
+      "C",
+      "D"
+    ],
+    "explanation": "The bastion host's security group should allow inbound SSH only from the company's external (public) IP range, since the connection originates on-premises over the internet (C); the application instances' security group should then allow inbound SSH only from the bastion host's private IP address, since that traffic stays inside the VPC (D). Restricting the bastion to the internal IP range (B) is wrong because the initial connection is external, and allowing the bastion's public IP on the application tier (E) is wrong because intra-VPC traffic to the app servers uses the bastion's private address.",
+    "needsReview": false
+  },
+  "74": {
+    "correctAnswer": [
+      "A",
+      "C"
+    ],
+    "explanation": "The web tier's security group must allow inbound HTTPS (443) from the internet (0.0.0.0/0) since it is public-facing (A), and the database tier's security group should allow inbound SQL Server traffic (1433) only from the web tier's security group, following least privilege (C). Security groups are stateful, so explicit outbound allow rules for return traffic (B, D, E) are unnecessary, and D/E also incorrectly place port 443 (HTTPS) on the database tier, which does not serve web traffic.",
+    "needsReview": false
+  },
+  "75": {
+    "correctAnswer": [
+      "A"
+    ],
+    "explanation": "Rebuilding the application layer on API Gateway and Lambda removes all server management entirely, making it the most operationally efficient option, and inserting SQS between services decouples them so an overloaded downstream tier no longer causes transactions to be dropped upstream. Resizing EC2 instances based on historical peak usage (B) does not fix the underlying coupling problem, and SNS (C) is a push/fan-out mechanism without the message retention and buffering semantics SQS provides for load leveling.",
+    "needsReview": false
+  },
+  "76": {
+    "correctAnswer": [
+      "B"
+    ],
+    "explanation": "AWS DataSync efficiently and securely transfers large datasets (with in-flight encryption and data validation) directly from an on-premises SAN to S3, and running it over Direct Connect keeps the sensitive data off the public internet entirely, providing the most reliable and secure transfer. AWS DMS (C, D) is designed for database migrations, not generic file transfer from a SAN, and the public-internet options (A, C) are less reliable and less secure than a private Direct Connect link.",
+    "needsReview": false
+  },
+  "77": {
+    "correctAnswer": [
+      "C"
+    ],
+    "explanation": "API Gateway is a fully managed API front door requiring no servers, Kinesis Data Streams captures the real-time data, and a Kinesis Data Firehose delivery stream with an AWS Lambda transformation delivers the transformed data into S3 — an entirely managed pipeline with the least operational overhead. Hosting the API on EC2 (A, B) reintroduces server management, and AWS Glue (B, D) is a batch ETL service not designed to serve as a real-time streaming ingestion layer.",
+    "needsReview": false
+  },
+  "78": {
+    "correctAnswer": [
+      "B"
+    ],
+    "explanation": "AWS Backup centrally manages backup schedules and retention policies for DynamoDB declaratively, requiring no custom code to enforce a 7-year retention requirement, making it the most operationally efficient option. Point-in-time recovery (A) only retains backups for up to 35 days, and manual on-demand backups or custom Lambda-based export processes (C, D) both require ongoing manual effort or custom code to maintain over 7 years.",
+    "needsReview": false
+  },
+  "79": {
+    "correctAnswer": [
+      "A"
+    ],
+    "explanation": "DynamoDB on-demand capacity mode automatically scales to absorb sudden, unpredictable traffic spikes with no capacity planning, and costs nothing during the idle mornings since pricing is purely per-request. Provisioned capacity with auto scaling (C) reacts to sustained changes over minutes and can throttle very rapid spikes before scaling catches up, while a global secondary index (B) or a global table (D) do not address the cost-optimization or spiky-traffic problem described.",
+    "needsReview": false
+  },
+  "80": {
+    "correctAnswer": [
+      "B"
+    ],
+    "explanation": "Sharing an encrypted AMI securely requires both restricting the AMI's launchPermission to the specific partner account (rather than making it public) and updating the KMS key policy to grant that account permission to use the same customer managed key for decryption — no public exposure required. Making the AMI and snapshots public (A) is far less secure, and trusting a different KMS key owned by the partner (C) does not work, since the underlying EBS snapshots remain encrypted under the original key.",
+    "needsReview": false
+  },
+  "81": {
+    "correctAnswer": [
+      "C"
+    ],
+    "explanation": "SQS durably stores queued jobs, satisfying both the loose-coupling and durability requirements, and scaling the stateless processor fleet based on the number of items in the queue directly ties capacity to the actual backlog of work, using the modern launch template construct. SNS (A, D) is a push/fan-out service with no message retention or queueing semantics suited to a durable job backlog, and scaling on CPU or network usage (A, B) does not correlate as directly with the number of jobs waiting to be processed.",
+    "needsReview": false
+  },
+  "82": {
+    "correctAnswer": [
+      "B"
+    ],
+    "explanation": "AWS Config's managed rule acm-certificate-expiration-check natively evaluates ACM certificates against a configurable expiration threshold, and routing its noncompliance event through EventBridge to SNS delivers the notification without writing or maintaining any custom code to check expiration dates. Option D reimplements the same check with a custom EventBridge rule and Lambda function, which is more operational overhead than using the existing AWS Config managed rule, and ACM itself does not natively publish a configurable \"days until expiry\" event (A).",
+    "needsReview": false
+  },
+  "83": {
+    "correctAnswer": [
+      "C"
+    ],
+    "explanation": "CloudFront can front an on-premises server as a \"custom origin,\" caching and accelerating content at edge locations near European users immediately, with no data migration and no change to where the backend is hosted. Moving the backend (A) or replicating to S3 (B) both require re-architecting the backend within a few days, which is not feasible, and a Route 53 geoproximity routing policy alone (D) provides no caching or acceleration benefit.",
+    "needsReview": false
+  },
+  "84": {
+    "correctAnswer": [
+      "B"
+    ],
+    "explanation": "Production runs 24/7 with steady, predictable usage, which is exactly the profile Reserved Instances are priced for (substantial savings for a committed 1-3 year term), while dev/test instances are stopped and started on a schedule and don't run continuously, making On-Demand pricing (pay only while running) more cost-effective than a Reserved commitment for them. Spot Instances (A, C) risk interruption at any time, which is unsuitable for a business-critical production tier.",
+    "needsReview": false
+  },
+  "85": {
+    "correctAnswer": [
+      "A"
+    ],
+    "explanation": "S3 Object Lock combined with Versioning is the AWS feature purpose-built to make objects immutable — impossible to overwrite or delete — for a defined retention period, directly satisfying the new regulatory requirement. A lifecycle policy that only archives objects (B) does not prevent modification or deletion, and read-only ACLs (C) or a read-only EFS mount (D) can both be reverted by anyone with sufficient permissions, unlike Object Lock.",
+    "needsReview": false
+  },
+  "86": {
+    "correctAnswer": [
+      "A"
+    ],
+    "explanation": "AWS Secrets Manager both centralizes the RDS credentials behind fine-grained IAM permissions and provides native, scheduled automatic rotation for RDS/MySQL credentials, directly meeting the requirement to rotate them frequently and securely. AWS Systems Manager OpsCenter (B) is an operational issue-tracking tool rather than a credential store, and storing credentials in S3 (C) or KMS-encrypted files on the web server (D) provides no built-in rotation mechanism.",
+    "needsReview": false
+  },
+  "87": {
+    "correctAnswer": [
+      "D"
+    ],
+    "explanation": "Buffering writes in a durable SQS FIFO queue decouples the Lambda function from database availability entirely, so customer data submitted during a database upgrade is preserved in the queue and later drained into Aurora by a separate polling Lambda once the upgrade completes, guaranteeing no data loss. An RDS Proxy (A) reduces connection churn during brief failovers but provides no durable storage for writes during an extended, planned upgrade outage, and Lambda's local storage (C) is ephemeral and not designed for durable buffering of business data.",
+    "needsReview": false
+  },
+  "88": {
+    "correctAnswer": [
+      "A"
+    ],
+    "explanation": "The Requester Pays feature shifts data transfer and request costs to the requester downloading the objects — here, the European marketing firm — directly minimizing the survey company's own transfer costs. Cross-Region Replication (B) would have the company pay to replicate and store a duplicate copy of the data, and simple cross-account access (C) or Intelligent-Tiering with syncing (D) do not change who is billed for the data transfer.",
+    "needsReview": false
+  },
+  "89": {
+    "correctAnswer": [
+      "A"
+    ],
+    "explanation": "Enabling S3 Versioning preserves prior object versions when an object is overwritten or \"deleted\" (which only adds a delete marker), and MFA Delete requires a second authentication factor to permanently delete an object version or disable versioning, directly protecting against accidental deletion. Enabling MFA on IAM user sign-in (B) protects authentication but does not stop an already-authenticated user from deleting an object, and neither a lifecycle policy (C) nor KMS encryption of the bucket (D) restricts the delete action itself.",
+    "needsReview": false
+  },
+  "90": {
+    "correctAnswer": [
+      "B"
+    ],
+    "explanation": "A read replica offloads the ad hoc reporting queries from the primary instance, isolating their I/O impact from the development team's workload, and requires no ongoing manual effort once configured. A Multi-AZ standby (A) exists only for failover and is not queryable, manual daily exports (C) are high operational overhead, and ElastiCache (D) requires application-side cache-management logic poorly suited to essentially random, ad hoc queries.",
+    "needsReview": false
+  },
+  "91": {
+    "correctAnswer": [
+      "A"
+    ],
+    "explanation": "An S3 gateway VPC endpoint provides private connectivity from the VPC directly to S3 over the AWS network backbone, so S3 API calls never traverse the internet. A NAT gateway (D) still routes traffic out through an internet gateway to reach S3's public endpoint, and neither placing the bucket \"in\" a subnet (B, which is not how S3 works) nor same-Region placement alone (C) removes the need to traverse the internet.",
+    "needsReview": false
+  },
+  "92": {
+    "correctAnswer": [
+      "A",
+      "C"
+    ],
+    "explanation": "A VPC gateway endpoint for S3 keeps traffic between the EC2 instances and the bucket entirely within the AWS network rather than over the internet (A), and a bucket policy restricting access to only the application tier enforces that only authorized callers can reach the sensitive objects (C) — together providing secure, private access. Making the bucket public (B) is the opposite of secure, embedding long-lived IAM user credentials on the instance (D) violates the best practice of using an instance role instead, and a NAT instance (E) unnecessarily routes S3 traffic over the public internet.",
+    "needsReview": false
+  },
+  "93": {
+    "correctAnswer": [
+      "B"
+    ],
+    "explanation": "Amazon Aurora's fast database cloning uses copy-on-write storage to create a full, independent staging database in minutes without duplicating storage or impacting the production Aurora cluster's performance, eliminating both the recurring read load from mysqldump exports and the staging downtime. Continuing to populate staging via mysqldump exports (A, D) still causes the same recurring, multi-hour heavy-read latency and downtime the company wants eliminated, and repurposing the Multi-AZ standby for staging (C) is not supported for direct read/write access and would compromise failover protection.",
+    "needsReview": false
+  }
+}
