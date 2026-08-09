@@ -14,16 +14,26 @@ export default function Dashboard() {
 
   return (
     <div>
-      <h1>AWS SAA-C03 Exam Prep</h1>
-      <p>{questions.length} questions available.</p>
-      <p>Questions studied: {studiedCount}/{questions.length}</p>
-      <p>Average accuracy: {averageAccuracy === null ? "—" : `${averageAccuracy}%`}</p>
-      {lastAttempt && (
-        <p>
-          Last attempt: {lastAttempt.score.correct}/{lastAttempt.score.total} on{" "}
-          {new Date(lastAttempt.finishedAt).toLocaleDateString()}
-        </p>
-      )}
+      <h1>
+        AWS SAA-C03 Exam Prep<span className="cursor">_</span>
+      </h1>
+      <p className="tagline">{questions.length} questions loaded and ready.</p>
+      <div className="stat-grid">
+        <div className="stat-card">
+          <span className="stat-value">{studiedCount}/{questions.length}</span>
+          <span className="stat-label">Questions studied</span>
+        </div>
+        <div className="stat-card">
+          <span className="stat-value">{averageAccuracy === null ? "—" : `${averageAccuracy}%`}</span>
+          <span className="stat-label">Average accuracy</span>
+        </div>
+        {lastAttempt && (
+          <div className="stat-card">
+            <span className="stat-value">{lastAttempt.score.correct}/{lastAttempt.score.total}</span>
+            <span className="stat-label">Last attempt · {new Date(lastAttempt.finishedAt).toLocaleDateString()}</span>
+          </div>
+        )}
+      </div>
       <nav className="dashboard-links">
         <Link to="/practice">Start practicing</Link>
         <Link to="/exam">Start a mock exam</Link>

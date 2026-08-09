@@ -39,19 +39,23 @@ export default function ExamRun() {
 
   return (
     <div>
-      <Timer totalSeconds={timeLimitMin * 60} onExpire={finish} />
-      <p>Question {index + 1} of {questionPool.length}</p>
+      <div className="exam-header">
+        <p className="tagline">Question {index + 1} of {questionPool.length}</p>
+        <Timer totalSeconds={timeLimitMin * 60} onExpire={finish} />
+      </div>
       <QuestionCard
         question={current}
         selected={answers[current.id] || []}
         onSelect={(next) => setAnswers({ ...answers, [current.id]: next })}
       />
-      <button disabled={index === 0} onClick={() => setIndex(index - 1)}>Previous</button>
-      {index < questionPool.length - 1 ? (
-        <button onClick={() => setIndex(index + 1)}>Next</button>
-      ) : (
-        <button onClick={finish}>Submit exam</button>
-      )}
+      <div className="toolbar">
+        <button disabled={index === 0} onClick={() => setIndex(index - 1)}>Previous</button>
+        {index < questionPool.length - 1 ? (
+          <button onClick={() => setIndex(index + 1)}>Next</button>
+        ) : (
+          <button onClick={finish}>Submit exam</button>
+        )}
+      </div>
     </div>
   );
 }

@@ -34,25 +34,40 @@ export default function ExamSetup() {
   return (
     <div>
       <h1>Start an exam</h1>
-      <label>
-        Name
-        <input value={name} onChange={(e) => setName(e.target.value)} />
-      </label>
-      <label>
-        Number of questions
-        <input type="number" min="1" value={numQuestions} onChange={(e) => setNumQuestions(Number(e.target.value))} />
-      </label>
-      <label>
-        Time limit (minutes)
-        <input type="number" min="1" value={timeLimitMin} onChange={(e) => setTimeLimitMin(Number(e.target.value))} />
-      </label>
-      <select value={domainFilter} onChange={(e) => setDomainFilter(e.target.value)}>
-        <option value="">All domains</option>
-        {DOMAINS.map((d) => (
-          <option key={d} value={d}>{d}</option>
-        ))}
-      </select>
-      <button disabled={!name} onClick={start}>Start exam</button>
+      <div className="form-grid">
+        <label>
+          Name
+          <input type="text" value={name} onChange={(e) => setName(e.target.value)} />
+        </label>
+        <label>
+          Number of questions
+          <input
+            type="number"
+            min="1"
+            value={numQuestions}
+            onChange={(e) => setNumQuestions(Number(e.target.value))}
+          />
+        </label>
+        <label>
+          Time limit (minutes)
+          <input
+            type="number"
+            min="1"
+            value={timeLimitMin}
+            onChange={(e) => setTimeLimitMin(Number(e.target.value))}
+          />
+        </label>
+        <label>
+          Domain filter
+          <select value={domainFilter} onChange={(e) => setDomainFilter(e.target.value)}>
+            <option value="">All domains</option>
+            {DOMAINS.map((d) => (
+              <option key={d} value={d}>{d}</option>
+            ))}
+          </select>
+        </label>
+        <button disabled={!name} onClick={start}>Start exam</button>
+      </div>
     </div>
   );
 }

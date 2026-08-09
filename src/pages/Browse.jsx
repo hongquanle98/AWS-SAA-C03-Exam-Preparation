@@ -25,22 +25,25 @@ export default function Browse() {
   return (
     <div>
       <h1>Browse & Search</h1>
-      <input
-        placeholder="Search questions and explanations..."
-        value={keyword}
-        onChange={(e) => setKeyword(e.target.value)}
-      />
-      <select value={domain} onChange={(e) => setDomain(e.target.value)}>
-        <option value="">All domains</option>
-        {DOMAINS.map((d) => (
-          <option key={d} value={d}>{d}</option>
-        ))}
-      </select>
-      <label>
-        <input type="checkbox" checked={bookmarkedOnly} onChange={(e) => setBookmarkedOnly(e.target.checked)} />
-        Bookmarked only
-      </label>
-      <p>{results.length} question(s)</p>
+      <div className="toolbar">
+        <input
+          type="text"
+          placeholder="Search questions and explanations..."
+          value={keyword}
+          onChange={(e) => setKeyword(e.target.value)}
+        />
+        <select value={domain} onChange={(e) => setDomain(e.target.value)}>
+          <option value="">All domains</option>
+          {DOMAINS.map((d) => (
+            <option key={d} value={d}>{d}</option>
+          ))}
+        </select>
+        <label>
+          <input type="checkbox" checked={bookmarkedOnly} onChange={(e) => setBookmarkedOnly(e.target.checked)} />
+          Bookmarked only
+        </label>
+      </div>
+      <p className="tagline">{results.length} question(s)</p>
       {results.map((question) => (
         <QuestionCard
           key={question.id}

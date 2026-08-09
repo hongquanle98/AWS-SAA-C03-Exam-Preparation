@@ -25,9 +25,12 @@ export default function QuestionCard({
   return (
     <div className="question-card">
       <div className="question-card-header">
-        <span className="domain-badge">{question.domain}</span>
-        {isMultiAnswer && <span>(Choose {question.correctAnswer.length})</span>}
-        <button onClick={onToggleBookmark}>{bookmarked ? "★ Bookmarked" : "☆ Bookmark"}</button>
+        <span className="question-id">#{question.id}</span>
+        <span className="domain-badge" data-domain={question.domain}>{question.domain}</span>
+        {isMultiAnswer && <span className="choose-hint">Choose {question.correctAnswer.length}</span>}
+        <button className={`bookmark-btn${bookmarked ? " active" : ""}`} onClick={onToggleBookmark}>
+          {bookmarked ? "★ Bookmarked" : "☆ Bookmark"}
+        </button>
       </div>
       <p>{question.question}</p>
       <ul className="options-list">

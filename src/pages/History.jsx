@@ -1,6 +1,10 @@
 import { Link } from "react-router-dom";
-import { LineChart, Line, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
+import { LineChart, Line, BarChart, Bar, CartesianGrid, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 import { getExamHistory } from "../lib/storage.js";
+
+const CHART_ACCENT = "#e8a33d";
+const CHART_GRID = "#88888833";
+const CHART_TICK = { fill: "#888", fontSize: 12, fontFamily: "monospace" };
 
 export default function History() {
   const history = getExamHistory();
@@ -35,25 +39,27 @@ export default function History() {
       <h2>Score trend</h2>
       <ResponsiveContainer width="100%" height={200}>
         <LineChart data={trend}>
-          <XAxis dataKey="attempt" />
-          <YAxis domain={[0, 100]} />
+          <CartesianGrid stroke={CHART_GRID} strokeDasharray="3 3" />
+          <XAxis dataKey="attempt" tick={CHART_TICK} />
+          <YAxis domain={[0, 100]} tick={CHART_TICK} />
           <Tooltip />
-          <Line type="monotone" dataKey="percent" stroke="#4f8ef7" />
+          <Line type="monotone" dataKey="percent" stroke={CHART_ACCENT} strokeWidth={2} dot={{ fill: CHART_ACCENT }} />
         </LineChart>
       </ResponsiveContainer>
 
       <h2>Accuracy by domain</h2>
       <ResponsiveContainer width="100%" height={200}>
         <BarChart data={domainChartData}>
-          <XAxis dataKey="domain" />
-          <YAxis domain={[0, 100]} />
+          <CartesianGrid stroke={CHART_GRID} strokeDasharray="3 3" />
+          <XAxis dataKey="domain" tick={CHART_TICK} />
+          <YAxis domain={[0, 100]} tick={CHART_TICK} />
           <Tooltip />
-          <Bar dataKey="accuracy" fill="#4f8ef7" />
+          <Bar dataKey="accuracy" fill={CHART_ACCENT} radius={[4, 4, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
 
       <h2>Attempts</h2>
-      <ul>
+      <ul className="history-list">
         {history.map((attempt) => {
           const durationMin = Math.round(
             (new Date(attempt.finishedAt) - new Date(attempt.startedAt)) / 60000

@@ -40,13 +40,15 @@ export default function ExamResult() {
     <div>
       <h1>Result: {attempt.score.correct}/{attempt.score.total} ({attempt.score.percent.toFixed(1)}%)</h1>
       <h2>Domain breakdown</h2>
-      <ul>
+      <ul className="domain-breakdown-list">
         {Object.entries(attempt.domainBreakdown).map(([domain, stats]) => (
-          <li key={domain}>{domain}: {stats.correct}/{stats.total}</li>
+          <li key={domain} data-domain={domain}>{domain}: {stats.correct}/{stats.total}</li>
         ))}
       </ul>
-      <button onClick={copyMarkdown}>Copy for AI review</button>
-      <button onClick={downloadMarkdown}>Download .md</button>
+      <div className="toolbar">
+        <button onClick={copyMarkdown}>Copy for AI review</button>
+        <button onClick={downloadMarkdown}>Download .md</button>
+      </div>
       <h2>Review</h2>
       {attempt.answers.map((entry) => {
         const question = questionsById.get(entry.questionId);

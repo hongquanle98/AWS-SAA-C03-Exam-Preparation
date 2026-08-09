@@ -93,10 +93,12 @@ export default function Practice() {
     return (
       <div>
         <h1>Practice</h1>
-        <button onClick={() => startPool("all")}>All questions</button>
-        <button onClick={() => startPool("bookmarked")}>Bookmarked only</button>
-        <button onClick={() => startPool("wrongOrUnattempted")}>Wrong or unattempted</button>
-        <div>
+        <div className="pool-buttons">
+          <button onClick={() => startPool("all")}>All questions</button>
+          <button onClick={() => startPool("bookmarked")}>Bookmarked only</button>
+          <button onClick={() => startPool("wrongOrUnattempted")}>Wrong or unattempted</button>
+        </div>
+        <div className="pool-buttons">
           <select value={domainChoice} onChange={(e) => setDomainChoice(e.target.value)}>
             {DOMAINS.map((d) => (
               <option key={d} value={d}>{d}</option>
@@ -109,16 +111,25 @@ export default function Practice() {
   }
 
   if (pool.length === 0) {
-    return <p>No questions in this pool. <button onClick={() => setPool(null)}>Back</button></p>;
+    return (
+      <p>
+        No questions in this pool. <button onClick={() => setPool(null)}>Back</button>
+      </p>
+    );
   }
 
   if (!current) {
-    return <p>Done! You went through {pool.length} question(s), saved to History. <button onClick={() => setPool(null)}>Back</button></p>;
+    return (
+      <p>
+        Done! You went through {pool.length} question(s), saved to History.{" "}
+        <button onClick={() => setPool(null)}>Back</button>
+      </p>
+    );
   }
 
   return (
     <div>
-      <p>Question {index + 1} of {pool.length}</p>
+      <p className="tagline">Question {index + 1} of {pool.length}</p>
       <QuestionCard
         question={current}
         selected={selected}
@@ -131,13 +142,15 @@ export default function Practice() {
           setBookmarkVersion((v) => v + 1);
         }}
       />
-      {!revealed && (
-        <button disabled={selected.length === 0} onClick={submitAnswer}>
-          Submit answer
-        </button>
-      )}
-      {revealed && <button onClick={next}>Next question</button>}
-      <button onClick={endSession}>End session</button>
+      <div className="toolbar">
+        {!revealed && (
+          <button disabled={selected.length === 0} onClick={submitAnswer}>
+            Submit answer
+          </button>
+        )}
+        {revealed && <button onClick={next}>Next question</button>}
+        <button onClick={endSession}>End session</button>
+      </div>
     </div>
   );
 }

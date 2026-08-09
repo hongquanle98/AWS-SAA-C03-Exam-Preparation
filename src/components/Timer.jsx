@@ -33,8 +33,9 @@ export default function Timer({ totalSeconds, onExpire }) {
 
   const minutes = Math.floor(remaining / 60);
   const seconds = remaining % 60;
+  const isLow = remaining > 0 && remaining <= 300;
   return (
-    <div className="timer">
+    <div className={`timer${isLow ? " timer-low" : ""}`}>
       {String(minutes).padStart(2, "0")}:{String(seconds).padStart(2, "0")}
     </div>
   );
