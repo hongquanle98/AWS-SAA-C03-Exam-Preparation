@@ -1269,6 +1269,10 @@
     "explanation": "The requirement is only 'at least once' processing, which a standard SQS queue already guarantees natively and more cheaply/at higher throughput than a FIFO queue (which exists to add exactly-once/ordering guarantees the requirement doesn't ask for), and using SSE-KMS with the kms:Decrypt permission on the Lambda execution role provides the auditable, customer-manageable key control appropriate for securing sensitive credit card data. The FIFO-queue options (B, C) add unnecessary cost/throughput limitations for a requirement that standard queues already satisfy, and SQS-managed encryption (SSE-SQS, option B) offers less key-management control and audit capability than AWS KMS for this security-sensitive workload.",
     "needsReview": false
   },
+  "494": {
+    "explanation": "The IAM policy's Deny (or scoped Allow) statement includes an aws:SourceIp condition restricting the action to the CIDR blocks 192.0.2.0/24 and 203.0.113.0/24; because the administrator's AWS CLI request originates from an IP address outside those ranges, the condition fails and the request is denied with a 403. The other options don't match the scenario: an EC2 resource-based policy (A) isn't how EC2 access control works, the policy statement doesn't need an explicit principal for an identity-based (IAM role) policy (B), and the described policy already grants the necessary ec2:TerminateInstances action (C) — the source IP restriction is what's blocking the request.",
+    "needsReview": false
+  },
   "511": {
     "correctAnswer": [
       "B"

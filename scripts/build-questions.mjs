@@ -63,6 +63,17 @@ function main() {
       correctAnswer = manual.correctAnswer;
       explanation = manual.explanation;
       needsReviewFlag = Boolean(manual.needsReview);
+    } else if (!explanation) {
+      // The correct answer was matched fine from the solutions text, but
+      // the source solution block had no explanation paragraph beyond the
+      // answer line itself (e.g. id 494). Allow a manual-answers.json entry
+      // to supply just an explanation in that case, without touching the
+      // already-matched correctAnswer.
+      const manual = manualAnswers[String(id)];
+      if (manual && manual.explanation) {
+        explanation = manual.explanation;
+        needsReviewFlag = Boolean(manual.needsReview);
+      }
     }
 
     finalQuestions.push({

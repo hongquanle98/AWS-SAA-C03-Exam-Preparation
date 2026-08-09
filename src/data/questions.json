@@ -7930,7 +7930,7 @@
     "correctAnswer": [
       "D"
     ],
-    "explanation": "",
+    "explanation": "The IAM policy's Deny (or scoped Allow) statement includes an aws:SourceIp condition restricting the action to the CIDR blocks 192.0.2.0/24 and 203.0.113.0/24; because the administrator's AWS CLI request originates from an IP address outside those ranges, the condition fails and the request is denied with a 403. The other options don't match the scenario: an EC2 resource-based policy (A) isn't how EC2 access control works, the policy statement doesn't need an explicit principal for an identity-based (IAM role) policy (B), and the described policy already grants the necessary ec2:TerminateInstances action (C) — the source IP restriction is what's blocking the request.",
     "needsReview": false
   },
   {
