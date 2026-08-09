@@ -17,6 +17,18 @@ function writeJSON(key, value) {
   localStorage.setItem(key, JSON.stringify(value));
 }
 
+// crypto.randomUUID() only exists in secure contexts (HTTPS or localhost) —
+// a custom domain served over plain HTTP (e.g. before a TLS cert has been
+// provisioned) has no crypto.randomUUID, so this falls back to a
+// non-cryptographic but still practically-unique id. These ids are only
+// ever used as local storage keys, not for anything security-sensitive.
+export function generateId() {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
 export function getSettings() {
   return readJSON(SETTINGS_KEY, { theme: "light", lastName: "" });
 }

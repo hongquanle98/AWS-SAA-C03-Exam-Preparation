@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import {
   getSettings, updateSettings, getBookmarks, toggleBookmark, isBookmarked,
-  getQuestionStats, recordAnswer, getExamHistory, saveAttempt,
+  getQuestionStats, recordAnswer, getExamHistory, saveAttempt, generateId,
 } from "./storage.js";
 
 beforeEach(() => {
@@ -36,6 +36,26 @@ describe("question stats", () => {
     recordAnswer(5, false);
     const stats = getQuestionStats();
     expect(stats["5"]).toEqual({ attempts: 2, correct: 1, lastCorrect: false });
+  });
+});
+
+describe("generateId", () => {
+  it("returns unique string ids across calls", () => {
+    const ids = new Set([generateId(), generateId(), generateId()]);
+    expect(ids.size).toBe(3);
+    for (const id of ids) expect(typeof id).toBe("string");
+  });
+
+  it("falls back to a non-crypto id when crypto.randomUUID is unavailable (e.g. a non-secure-context custom domain before HTTPS is provisioned)", () => {
+    const original = crypto.randomUUID;
+    delete crypto.randomUUID;
+    try {
+      const id = generateId();
+      expect(typeof id).toBe("string");
+      expect(id.length).toBeGreaterThan(0);
+    } finally {
+      crypto.randomUUID = original;
+    }
   });
 });
 

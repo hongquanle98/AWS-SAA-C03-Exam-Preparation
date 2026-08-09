@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import questions from "../data/questions.json";
 import { isAnswerCorrect, scoreAttempt, selectWrongOrUnattempted } from "../lib/scoring.js";
 import {
-  getSettings, getQuestionStats, recordAnswer, saveAttempt,
+  generateId, getSettings, getQuestionStats, recordAnswer, saveAttempt,
   getBookmarks, isBookmarked, toggleBookmark,
 } from "../lib/storage.js";
 import QuestionCard from "../components/QuestionCard.jsx";
@@ -55,7 +55,7 @@ export default function Practice() {
   function finishSession(finalAnswers, scoringPool = pool) {
     const result = scoreAttempt(scoringPool, finalAnswers);
     saveAttempt({
-      id: crypto.randomUUID(),
+      id: generateId(),
       name: getSettings().lastName || "Anonymous",
       mode: "practice",
       startedAt: startedAtRef.current,

@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useLocation, useNavigate, Navigate } from "react-router-dom";
 import { scoreAttempt } from "../lib/scoring.js";
-import { recordAnswer, saveAttempt } from "../lib/storage.js";
+import { generateId, recordAnswer, saveAttempt } from "../lib/storage.js";
 import Timer from "../components/Timer.jsx";
 import QuestionCard from "../components/QuestionCard.jsx";
 
@@ -23,7 +23,7 @@ export default function ExamRun() {
       recordAnswer(entry.questionId, entry.correct);
     }
     const attempt = {
-      id: crypto.randomUUID(),
+      id: generateId(),
       name,
       mode: "exam",
       startedAt: startedAtRef.current,
