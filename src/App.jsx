@@ -6,6 +6,7 @@ import Browse from "./pages/Browse.jsx";
 import Practice from "./pages/Practice.jsx";
 import ExamSetup from "./pages/ExamSetup.jsx";
 import ExamRun from "./pages/ExamRun.jsx";
+import ExamResult from "./pages/ExamResult.jsx";
 
 function Placeholder({ label }) {
   return <p>{label} page coming in a later task.</p>;
@@ -26,7 +27,7 @@ export default function App() {
           <Route path="/practice" element={<Practice />} />
           <Route path="/exam" element={<ExamSetup />} />
           <Route path="/exam/run" element={<ExamRun />} />
-          <Route path="/exam/result/:attemptId" element={<Placeholder label="Exam result" />} />
+          <Route path="/exam/result/:attemptId" element={<ExamResult />} />
           <Route path="/history" element={<Placeholder label="History" />} />
         </Routes>
       </main>
