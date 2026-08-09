@@ -1,0 +1,52 @@
+export default function QuestionCard({
+  question,
+  revealed = false,
+  onToggleReveal,
+  onToggleBookmark,
+  bookmarked = false,
+  selected = [],
+  onSelect,
+  disabled = false,
+}) {
+  const isMultiAnswer = question.correctAnswer.length > 1;
+
+  function handlePick(letter) {
+    if (disabled || !onSelect) return;
+    if (isMultiAnswer) {
+      const next = selected.includes(letter) ? selected.filter((l) => l !== letter) : [...selected, letter];
+      onSelect(next);
+    } else {
+      onSelect([letter]);
+    }
+  }
+
+  return (
+    <div className="question-card">
+      <div className="question-card-header">
+        <span className="domain-badge">{question.domain}</span>
+        {isMultiAnswer && <span>(Choose {question.correctAnswer.length})</span>}
+        <button onClick={onToggleBookmark}>{bookmarked ? "★ Bookmarked" : "☆ Bookmark"}</button>
+      </div>
+      <p>{question.question}</p>
+      <ul className="options-list">
+        {Object.entries(question.options).map(([letter, text]) => {
+          const isSelected = selected.includes(letter);
+          const isCorrectOption = question.correctAnswer.includes(letter);
+          let className = "option";
+          if (onSelect) className += isSelected ? " option-selected" : "";
+          if (revealed) {
+            if (isCorrectOption) className += " option-correct";
+            else if (isSelected) className += " option-incorrect";
+          }
+          return (
+            <li key={letter} className={className} onClick={() => handlePick(letter)}>
+              <strong>{letter}.</strong> {text}
+            </li>
+          );
+        })}
+      </ul>
+      {onToggleReveal && <button onClick={onToggleReveal}>{revealed ? "Hide answer" : "Show answer"}</button>}
+      {revealed && <p className="explanation">{question.explanation}</p>}
+    </div>
+  );
+}
