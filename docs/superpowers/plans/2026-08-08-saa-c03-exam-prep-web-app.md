@@ -277,8 +277,7 @@ describe("matchCorrectAnswer", () => {
   it("falls back to whole-block matching when there is no short answer paragraph", () => {
     const wideOptions = { A: "Use Amazon Athena", B: "Use Redshift", C: "Use Glue", D: "Use EMR" };
     const paragraphs = [
-      "2] Some multi-line question that keeps\ngoing across more than one paragraph\n\nand still asks the question here?",
-      "Use Amazon Athena directly with Amazon S3 to run the queries as needed because it is serverless and requires no changes.",
+      "2] A single paragraph block: the question and the answer text run together, so there is no separate short answer paragraph. Use Amazon Athena directly with Amazon S3 to run the queries as needed because it is serverless and requires no changes.",
     ];
     const result = matchCorrectAnswer(paragraphs, wideOptions, 1);
     expect(result.correctAnswer).toEqual(["A"]);
