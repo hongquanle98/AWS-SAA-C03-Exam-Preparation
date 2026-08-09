@@ -1,0 +1,28 @@
+:root[data-theme="dark"] {
+  --bg: #1a1a1a;
+  --fg: #eee;
+}
+:root[data-theme="light"], :root:not([data-theme]) {
+  --bg: #fff;
+  --fg: #111;
+}
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: system-ui, sans-serif;
+  margin: 0;
+}
+.navbar {
+  display: flex;
+  gap: 1rem;
+  padding: 1rem;
+  border-bottom: 1px solid #8884;
+}
+.navbar a {
+  color: inherit;
+}
+main {
+  padding: 1rem;
+  max-width: 800px;
+  margin: 0 auto;
+}

@@ -1,0 +1,31 @@
+import { Routes, Route } from "react-router-dom";
+import { useEffect } from "react";
+import NavBar from "./components/NavBar.jsx";
+import { getSettings } from "./lib/storage.js";
+
+function Placeholder({ label }) {
+  return <p>{label} page coming in a later task.</p>;
+}
+
+export default function App() {
+  useEffect(() => {
+    document.documentElement.dataset.theme = getSettings().theme;
+  }, []);
+
+  return (
+    <>
+      <NavBar />
+      <main>
+        <Routes>
+          <Route path="/" element={<Placeholder label="Dashboard" />} />
+          <Route path="/browse" element={<Placeholder label="Browse" />} />
+          <Route path="/practice" element={<Placeholder label="Practice" />} />
+          <Route path="/exam" element={<Placeholder label="Exam setup" />} />
+          <Route path="/exam/run" element={<Placeholder label="Exam run" />} />
+          <Route path="/exam/result/:attemptId" element={<Placeholder label="Exam result" />} />
+          <Route path="/history" element={<Placeholder label="History" />} />
+        </Routes>
+      </main>
+    </>
+  );
+}
