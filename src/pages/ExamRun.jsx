@@ -27,7 +27,7 @@ export default function ExamRun() {
       mode: "exam",
       startedAt: startedAtRef.current,
       finishedAt: new Date().toISOString(),
-      config: { numQuestions, timeLimitMin, domainFilter },
+      config: { numQuestions: questionPool.length, timeLimitMin, domainFilter },
       score: { correct: result.correct, total: result.total, percent: result.percent },
       domainBreakdown: result.domainBreakdown,
       answers: result.perQuestion,

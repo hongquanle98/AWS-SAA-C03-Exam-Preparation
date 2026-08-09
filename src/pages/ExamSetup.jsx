@@ -24,9 +24,10 @@ export default function ExamSetup() {
   function start() {
     updateSettings({ lastName: name });
     const pool = domainFilter ? questions.filter((q) => q.domain === domainFilter) : questions;
-    const selected = shuffle(pool).slice(0, Math.min(numQuestions, pool.length));
+    const effectiveNumQuestions = Math.max(1, numQuestions || 1);
+    const selected = shuffle(pool).slice(0, Math.min(effectiveNumQuestions, pool.length));
     navigate("/exam/run", {
-      state: { name, numQuestions, timeLimitMin, domainFilter: domainFilter || null, questionPool: selected },
+      state: { name, numQuestions: effectiveNumQuestions, timeLimitMin, domainFilter: domainFilter || null, questionPool: selected },
     });
   }
 
