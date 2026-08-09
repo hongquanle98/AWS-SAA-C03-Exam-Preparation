@@ -14,6 +14,7 @@ export default function ExamRun() {
 
   if (!state) return <Navigate to="/exam" replace />;
   const { name, numQuestions, timeLimitMin, domainFilter, questionPool } = state;
+  if (!questionPool || questionPool.length === 0) return <Navigate to="/exam" replace />;
   const current = questionPool[index];
 
   function finish() {
