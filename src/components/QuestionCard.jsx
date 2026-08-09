@@ -9,6 +9,8 @@ export default function QuestionCard({
   disabled = false,
 }) {
   const isMultiAnswer = question.correctAnswer.length > 1;
+  const inputType = isMultiAnswer ? "checkbox" : "radio";
+  const groupName = `question-${question.id}-options`;
 
   function handlePick(letter) {
     if (disabled || !onSelect) return;
@@ -39,13 +41,25 @@ export default function QuestionCard({
             else if (isSelected) className += " option-incorrect";
           }
           return (
-            <li key={letter} className={className} onClick={() => handlePick(letter)}>
-              <strong>{letter}.</strong> {text}
+            <li key={letter} className={className}>
+              <label>
+                <input
+                  type={inputType}
+                  name={groupName}
+                  checked={isSelected}
+                  disabled={disabled || !onSelect}
+                  onChange={() => handlePick(letter)}
+                />
+                <strong>{letter}.</strong> {text}
+              </label>
             </li>
           );
         })}
       </ul>
       {onToggleReveal && <button onClick={onToggleReveal}>{revealed ? "Hide answer" : "Show answer"}</button>}
+      {revealed && question.needsReview && (
+        <p className="needs-review-warning">⚠ Answer not fully verified — cross-check independently</p>
+      )}
       {revealed && <p className="explanation">{question.explanation}</p>}
     </div>
   );

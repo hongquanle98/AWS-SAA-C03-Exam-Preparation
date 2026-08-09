@@ -24,7 +24,7 @@ export default function Dashboard() {
           {new Date(lastAttempt.finishedAt).toLocaleDateString()}
         </p>
       )}
-      <nav>
+      <nav className="dashboard-links">
         <Link to="/practice">Start practicing</Link>
         <Link to="/exam">Start a mock exam</Link>
         <Link to="/browse">Browse all questions</Link>
