@@ -4,6 +4,23 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SAA-C03 Exam Prep</title>
+    <script>
+      (function () {
+        var theme = "light";
+        try {
+          var raw = localStorage.getItem("saa_settings");
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && (parsed.theme === "dark" || parsed.theme === "light")) {
+              theme = parsed.theme;
+            }
+          }
+        } catch (e) {
+          theme = "light";
+        }
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
