@@ -2,16 +2,13 @@ import { Routes, Route } from "react-router-dom";
 import { useEffect } from "react";
 import NavBar from "./components/NavBar.jsx";
 import { getSettings } from "./lib/storage.js";
+import Dashboard from "./pages/Dashboard.jsx";
 import Browse from "./pages/Browse.jsx";
 import Practice from "./pages/Practice.jsx";
 import ExamSetup from "./pages/ExamSetup.jsx";
 import ExamRun from "./pages/ExamRun.jsx";
 import ExamResult from "./pages/ExamResult.jsx";
 import History from "./pages/History.jsx";
-
-function Placeholder({ label }) {
-  return <p>{label} page coming in a later task.</p>;
-}
 
 export default function App() {
   useEffect(() => {
@@ -23,7 +20,7 @@ export default function App() {
       <NavBar />
       <main>
         <Routes>
-          <Route path="/" element={<Placeholder label="Dashboard" />} />
+          <Route path="/" element={<Dashboard />} />
           <Route path="/browse" element={<Browse />} />
           <Route path="/practice" element={<Practice />} />
           <Route path="/exam" element={<ExamSetup />} />
