@@ -15,6 +15,15 @@ Welcome to the AWS SAA-C03 Exam Preparation Repository! This repository is desig
 
 - **Use as a Supplement:** This repository should be used as a supplementary resource in conjunction with other study materials. It is not a replacement for hands-on experience and in-depth understanding of AWS services.
 
+## Web App (Exam Prep SPA)
+
+This repository also includes a small React/Vite single-page app (in `src/`) for browsing, practicing, and running mock exams against the question bank in `src/data/questions.json`.
+
+- **Run locally:** `npm ci && npm run dev` — installs dependencies and starts the Vite dev server.
+- **Regenerate the question bank:** `npm run build:questions` — re-parses `AWS Certified Solutions Architect Associate SAA-C03.pdf` and `AWS SAA-03 Solution.txt` into `src/data/questions.json`. Requires the `pdftotext` CLI from [poppler-utils](https://poppler.freedesktop.org/) to be installed and on your `PATH`.
+- **Build for deployment:** `npm run build` — produces a static, deployable `dist/` directory.
+- **Run tests:** `npm test` — runs the Vitest suite for the app's logic modules.
+
 ## How to Contribute
 
 If you find any errors or have suggestions for improvement, feel free to contribute to this repository. Please use the standard GitHub workflow for making contributions.
