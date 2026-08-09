@@ -7,6 +7,8 @@ import {
 } from "../lib/storage.js";
 import QuestionCard from "../components/QuestionCard.jsx";
 
+const DOMAINS = ["secure", "resilient", "high-performing", "cost-optimized"];
+
 const POOLS = {
   all: () => questions,
   bookmarked: () => questions.filter((q) => getBookmarks().includes(q.id)),
@@ -16,6 +18,8 @@ const POOLS = {
 export default function Practice() {
   const [pool, setPool] = useState(null);
   const [poolName, setPoolName] = useState(null);
+  const [domainChoice, setDomainChoice] = useState(DOMAINS[0]);
+  const [activeDomain, setActiveDomain] = useState(null);
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState([]);
   const [revealed, setRevealed] = useState(false);
@@ -25,14 +29,20 @@ export default function Practice() {
 
   const current = pool ? pool[index] : null;
 
-  function startPool(name) {
-    setPool(POOLS[name]());
+  function startPool(name, poolFn) {
+    const buildPool = poolFn || POOLS[name];
+    setPool(buildPool());
     setPoolName(name);
+    setActiveDomain(name === "byDomain" ? domainChoice : null);
     setIndex(0);
     setSelected([]);
     setRevealed(false);
     setAnswers({});
     startedAtRef.current = new Date().toISOString();
+  }
+
+  function startByDomain() {
+    startPool("byDomain", () => questions.filter((q) => q.domain === domainChoice));
   }
 
   function submitAnswer() {
@@ -42,15 +52,15 @@ export default function Practice() {
     setRevealed(true);
   }
 
-  function finishSession(finalAnswers) {
-    const result = scoreAttempt(pool, finalAnswers);
+  function finishSession(finalAnswers, scoringPool = pool) {
+    const result = scoreAttempt(scoringPool, finalAnswers);
     saveAttempt({
       id: crypto.randomUUID(),
       name: getSettings().lastName || "Anonymous",
       mode: "practice",
       startedAt: startedAtRef.current,
       finishedAt: new Date().toISOString(),
-      config: { numQuestions: pool.length, timeLimitMin: null, domainFilter: null, poolName },
+      config: { numQuestions: scoringPool.length, timeLimitMin: null, domainFilter: activeDomain, poolName },
       score: { correct: result.correct, total: result.total, percent: result.percent },
       domainBreakdown: result.domainBreakdown,
       answers: result.perQuestion,
@@ -66,6 +76,19 @@ export default function Practice() {
     setRevealed(false);
   }
 
+  function endSession() {
+    // Only score/record the questions actually shown so far, not the
+    // (possibly huge) original pool — otherwise ending early would report
+    // a misleadingly low score against hundreds of "unattempted" questions.
+    const presented = pool.slice(0, index + (revealed ? 1 : 0));
+    if (presented.length > 0 && Object.keys(answers).length > 0) {
+      finishSession(answers, presented);
+    }
+    setPool(null);
+    setPoolName(null);
+    setActiveDomain(null);
+  }
+
   if (!pool) {
     return (
       <div>
@@ -73,6 +96,14 @@ export default function Practice() {
         <button onClick={() => startPool("all")}>All questions</button>
         <button onClick={() => startPool("bookmarked")}>Bookmarked only</button>
         <button onClick={() => startPool("wrongOrUnattempted")}>Wrong or unattempted</button>
+        <div>
+          <select value={domainChoice} onChange={(e) => setDomainChoice(e.target.value)}>
+            {DOMAINS.map((d) => (
+              <option key={d} value={d}>{d}</option>
+            ))}
+          </select>
+          <button onClick={startByDomain}>By domain</button>
+        </div>
       </div>
     );
   }
@@ -106,6 +137,7 @@ export default function Practice() {
         </button>
       )}
       {revealed && <button onClick={next}>Next question</button>}
+      <button onClick={endSession}>End session</button>
     </div>
   );
 }
