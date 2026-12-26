@@ -22,7 +22,7 @@ This repository also includes a small React/Vite single-page app (in `src/`) for
 - **Run locally:** `npm ci && npm run dev` — installs dependencies and starts the Vite dev server.
 - **Regenerate the question bank:** `npm run build:questions` — re-parses `AWS Certified Solutions Architect Associate SAA-C03.pdf` and `AWS SAA-03 Solution.txt` into `src/data/questions.json`. Requires the `pdftotext` CLI from [poppler-utils](https://poppler.freedesktop.org/) to be installed and on your `PATH`.
 - **Build for deployment:** `npm run build` — produces a static, deployable `dist/` directory.
-- **Deployment:** Cloudflare Pages, connected to this repository. Production branch `main`, build command `npm test && npm run build`, output directory `dist`. The Node version comes from `.node-version`.
+- **Deployment:** Cloudflare Workers static assets, connected to this repository and configured in `wrangler.jsonc`. Production branch `main`, build command `npm test && npm run build`. The Node version comes from `.node-version`.
 - **Run tests:** `npm test` — runs the Vitest suite for the app's logic modules.
 
 ## How to Contribute
