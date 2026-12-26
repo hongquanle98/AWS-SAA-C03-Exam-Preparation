@@ -1,0 +1,13 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  // Must match the Worker's name in the Cloudflare dashboard.
+  "name": "aws-saa-c03-exam-preparation",
+  "compatibility_date": "2026-12-17",
+  "assets": {
+    "directory": "./dist",
+    // React Router handles client-side routes, so unknown paths get index.html.
+    "not_found_handling": "single-page-application"
+  },
+  // Required by `wrangler preview`, which Cloudflare runs for non-production branches.
+  "previews": {}
+}
